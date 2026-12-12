@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 1.b: Generating Combinatorial Objects — Part B Lab | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link" href="../theory/index.html">Part A: Theory</a>
+        <a class="nav-link active" href="index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">Lab Sections</p>
+      <ul class="rail-list">
+        <li><a href="#s1">1. Introduction</a></li>
+        <li><a href="#s2">2. Problem Definition</a></li>
+        <li><a href="#s3">3. C++17 Code</a></li>
+        <li><a href="#s4">4. Dry Run</a></li>
+        <li><a href="#s5">5. Test Cases</a></li>
+        <li><a href="#s6">6. Sample Output</a></li>
+        <li><a href="#s7">7. Time Complexity</a></li>
+        <li><a href="#s8">8. Performance &amp; Graph</a></li>
+        <li><a href="#s9">9. Comparison</a></li>
+        <li><a href="#s10">10. Conclusion</a></li>
+        <li><a href="#refs">References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part B: Lab</a> <span>/</span>
+        <span>Lab 1.b · Combinatorial Objects</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-amber">Lab 1.b · C++17</span>
+        <a class="badge badge-accent" href="../theory/combinatorial.html">View Theory &rarr;</a>
+        <a class="badge" href="../cpp/02_combinatorial.cpp" download>Download 02_combinatorial.cpp</a>
+      </div>
+      <h1>Generating Combinatorial Objects</h1>
+
+      <section class="doc-section" id="s1">
+        <h2>1. Introduction</h2>
+        <p>
+          This lab implements three fundamental combinatorial generators in C++17: lexicographic permutations,
+          Binary Reflected Gray Code (BRGC) subset generation, and pruned backtracking for <em>k</em>-combinations.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s2">
+        <h2>2. Problem Definition</h2>
+        <p>
+          Given positive integers <code>n</code> and <code>k</code>, generate all <code>n!</code> permutations of
+          <code>{1..n}</code>, all <code>2<sup>n</sup></code> subsets via bitwise Gray codes <code>i ^ (i &gt;&gt; 1)</code>,
+          and all <code>C(n, k)</code> subsets of size <code>k</code>, then measure factorial vs. exponential growth.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s3">
+        <h2>3. Well-Commented C++17 Code</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>cpp/02_combinatorial.cpp (Core Generators)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>size_t countGraySubsets(int n) {
+    size_t total = 1ULL &lt;&lt; n;
+    size_t count = 0;
+    for (size_t i = 0; i &lt; total; ++i) {
+        size_t gray = i ^ (i &gt;&gt; 1); // Adjacent subsets differ by 1 bit
+        (void)gray;
+        ++count;
+    }
+    return count;
+}
+
+void combRec(int start, int n, int k, std::vector&lt;int&gt;&amp; cur, size_t&amp; count) {
+    if (static_cast&lt;int&gt;(cur.size()) == k) { ++count; return; }
+    for (int i = start; i &lt;= n - (k - static_cast&lt;int&gt;(cur.size())) + 1; ++i) {
+        cur.push_back(i);
+        combRec(i + 1, n, k, cur, count);
+        cur.pop_back();
+    }
+}</pre>
+        </div>
+        <p>Full source: <a href="../cpp/02_combinatorial.cpp"><code>cpp/02_combinatorial.cpp</code></a>.</p>
+      </section>
+
+      <section class="doc-section" id="s4">
+        <h2>4. Dry Run</h2>
+        <p>For <code>n = 3</code> Gray Code masks (<code>i = 0..7</code>):
+          <code>0&rarr;000</code>, <code>1&rarr;001</code>, <code>2&rarr;011</code>, <code>3&rarr;010</code>,
+          <code>4&rarr;110</code>, <code>5&rarr;111</code>, <code>6&rarr;101</code>, <code>7&rarr;100</code>.
+          Each step flips exactly 1 bit, producing all 8 subsets cleanly.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s5">
+        <h2>5. Test Cases</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Category</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>TC-01</td><td>Normal</td><td><code>n=3</code> perms, subsets; <code>C(4,2)</code></td><td>6 perms, 8 subsets, 6 combs</td><td>6, 8, 6</td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-02</td><td>Boundary</td><td><code>n=0</code> subsets; <code>C(5,0)</code></td><td>1 subset, 1 comb</td><td>1, 1</td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-03</td><td>Special</td><td><code>C(3,5)</code> where <code>k &gt; n</code></td><td>0</td><td>0</td><td><span class="badge badge-success">PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s6">
+        <h2>6. Sample Input &amp; Output</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Compiled Output · g++ -std=c++17 -O2 02_combinatorial.cpp</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>All 3 test cases PASSED.
+Permutations of {1,2,3}: [123] [132] [213] [231] [312] [321] 
+
+N,Permutations_ms,GraySubsets_100x_ms
+7,0.000,0.000
+8,0.000,0.000
+9,1.038,0.000
+10,8.963,0.000
+11,92.659,0.000</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s7">
+        <h2>7. Time &amp; Space Complexity</h2>
+        <ul>
+          <li><strong>Permutations (Best/Avg/Worst):</strong> <code>&Theta;(n &middot; n!)</code> total (amortized <code>O(1)</code> per next-permutation step), <code>O(n)</code> space.</li>
+          <li><strong>Gray Subsets (Best/Avg/Worst):</strong> <code>&Theta;(2<sup>n</sup>)</code> bitwise generations, <code>O(1)</code> extra space.</li>
+          <li><strong><em>k</em>-Combinations:</strong> <code>&Theta;(k &middot; C(n, k))</code>, <code>O(k)</code> stack depth.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="s8">
+        <h2>8. Performance Observation (Table &amp; Graph)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>n</th><th>Object Count (n!)</th><th>Permutations (ms)</th><th>Gray Subsets 100&times; at (n+6) (ms)</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">7</td><td class="mono">5,040</td><td class="mono">0.000</td><td class="mono">0.000</td></tr>
+              <tr><td class="mono">8</td><td class="mono">40,320</td><td class="mono">0.000</td><td class="mono">0.000</td></tr>
+              <tr><td class="mono">9</td><td class="mono">362,880</td><td class="mono">1.038</td><td class="mono">0.000</td></tr>
+              <tr><td class="mono">10</td><td class="mono">3,628,800</td><td class="mono">8.963</td><td class="mono">0.000</td></tr>
+              <tr><td class="mono">11</td><td class="mono">39,916,800</td><td class="mono">92.659</td><td class="mono">0.000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <strong>Factorial Explosion: Lexicographic Permutations vs. Bitwise Subsets</strong>
+            <button class="icon-btn" type="button" id="dl-comb">Download PNG</button>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-comb"></canvas></div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s9">
+        <h2>9. Comparison with Alternative Approach</h2>
+        <p>
+          Iterative next-permutation and bitwise Gray-code generation avoid recursive call-frame overhead and allow
+          constant-memory streaming of objects, whereas recursive backtracking shines when early pruning constraints
+          (like <code>k</code>-combinations or N-Queens) discard invalid prefixes before reaching leaves.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s10">
+        <h2>10. Brief Conclusion</h2>
+        <p>
+          Empirical timing vividly demonstrates why <code>O(n!)</code> grows roughly <code>10&times;</code> per increment
+          around <code>n = 10..11</code> (<code>8.963 ms &rarr; 92.659 ms</code>), underscoring the need for pruning
+          heuristics on larger combinatorial domains.
+        </p>
+      </section>
+
+      <section class="doc-section" id="refs">
+        <h2>References</h2>
+        <ol>
+          <li>Levitin, A., <em>Introduction to the Design and Analysis of Algorithms</em> (3rd ed.), Ch. 4.3.</li>
+          <li>Knuth, D. E., <em>TAOCP Vol. 4A: Combinatorial Algorithms</em>.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="strassen.html">&larr; Lab 1.a Strassen</a>
+        <a class="btn btn-primary" href="topological-sort.html">Next: Lab 1.c Topological Sort &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part B · Lab 1.b Combinatorial Objects</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.renderBenchmarkChart("chart-comb", {
+        xLabel: "n",
+        yLabel: "Time (ms)",
+        labels: [7, 8, 9, 10, 11],
+        series: [
+          { name: "Lexicographic Permutations O(n!)", color: "#b45309", data: [0.0, 0.0, 1.038, 8.963, 92.659] },
+          { name: "Bitwise Gray Subsets (100x)", color: "#0f766e", data: [0.0, 0.0, 0.0, 0.0, 0.0] }
+        ],
+        downloadBtnId: "dl-comb",
+        fileName: "lab1b-combinatorial-benchmark.png"
+      });
+    });
+  </script>
+</body>
+</html>

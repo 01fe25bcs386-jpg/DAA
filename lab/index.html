@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Part B: C++17 Lab — Ankit Kumar DAA Portfolio</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" data-nav-links aria-label="Main navigation">
+        <a class="nav-link" href="../index.html">Overview</a>
+        <a class="nav-link" href="../theory/index.html">Part A: Theory</a>
+        <a class="nav-link active" href="index.html">Part B: Lab (C++)</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow-row">
+          <span class="badge badge-amber">Part B · C++17 Lab</span>
+          <span class="badge">6 Benchmarked Modules</span>
+          <span class="badge">Ankit Kumar · 01FE25BCS386</span>
+        </div>
+        <h1>Part B — C++17 Implementations &amp; Benchmarks</h1>
+        <p class="hero-lead">
+          Each module documents C++17 source code, dry-run traces, Normal/Boundary/Special test suites,
+          compiled execution outputs, exportable runtime charts, and baseline comparisons.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2><span class="section-num">B</span>All C++17 Lab Modules</h2>
+        <a href="../theory/index.html">Part A: Theory &rarr;</a>
+      </div>
+
+      <div class="grid-3">
+        <a class="card card-link" href="strassen.html">
+          <div>
+            <span class="card-meta">Lab 1.a · C++17</span>
+            <h3>Strassen’s vs. Conventional Multiplication</h3>
+            <p>Measuring recursion overhead and cutoff sizing up to 512&times;512 matrices.</p>
+          </div>
+          <div class="card-footer"><span>cpp/01_strassen.cpp</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="combinatorial.html">
+          <div>
+            <span class="card-meta">Lab 1.b · C++17</span>
+            <h3>Generating Combinatorial Objects</h3>
+            <p>Iterative permutations, Gray-code subsets, and k-combination generators.</p>
+          </div>
+          <div class="card-footer"><span>cpp/02_combinatorial.cpp</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="topological-sort.html">
+          <div>
+            <span class="card-meta">Lab 1.c · C++17</span>
+            <h3>Topological Sorting (DFS vs. Kahn’s BFS)</h3>
+            <p>Comparing DFS finish-stack ordering against Kahn’s in-degree queue.</p>
+          </div>
+          <div class="card-footer"><span>cpp/03_topological_sort.cpp</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="skip-lists.html">
+          <div>
+            <span class="card-meta">Lab 2 · C++17</span>
+            <h3>Skip Lists vs. AVL Tree</h3>
+            <p>Evaluating insertion, lookup, and deletion latency across 40,000 keys.</p>
+          </div>
+          <div class="card-footer"><span>cpp/04_skip_lists.cpp</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="boyer-moore.html">
+          <div>
+            <span class="card-meta">Lab 3 · C++17</span>
+            <h3>Boyer–Moore vs. Brute Force</h3>
+            <p>Comparing bad-character jumps against naive sliding-window matching.</p>
+          </div>
+          <div class="card-footer"><span>cpp/05_boyer_moore.cpp</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="tsp-branch-and-bound.html">
+          <div>
+            <span class="card-meta">Lab 4 · C++17</span>
+            <h3>TSP: Branch &amp; Bound vs. Brute Force</h3>
+            <p>Tracking pruned search nodes and runtime reduction on complete graphs.</p>
+          </div>
+          <div class="card-footer"><span>cpp/06_tsp_branch_bound.cpp</span><span>Open &rarr;</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part B — C++17 Lab</span>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

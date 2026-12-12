@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 1.c: Topological Sorting — Part B Lab | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link" href="../theory/index.html">Part A: Theory</a>
+        <a class="nav-link active" href="index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">Lab Sections</p>
+      <ul class="rail-list">
+        <li><a href="#s1">1. Introduction</a></li>
+        <li><a href="#s2">2. Problem Definition</a></li>
+        <li><a href="#s3">3. C++17 Code</a></li>
+        <li><a href="#s4">4. Dry Run</a></li>
+        <li><a href="#s5">5. Test Cases</a></li>
+        <li><a href="#s6">6. Sample Output</a></li>
+        <li><a href="#s7">7. Time Complexity</a></li>
+        <li><a href="#s8">8. Performance &amp; Graph</a></li>
+        <li><a href="#s9">9. Comparison</a></li>
+        <li><a href="#s10">10. Conclusion</a></li>
+        <li><a href="#refs">References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part B: Lab</a> <span>/</span>
+        <span>Lab 1.c · Topological Sorting</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-amber">Lab 1.c · C++17</span>
+        <a class="badge badge-accent" href="../theory/topological-sort.html">View Theory &rarr;</a>
+        <a class="badge" href="../cpp/03_topological_sort.cpp" download>Download 03_topological_sort.cpp</a>
+      </div>
+      <h1>Topological Sorting: DFS vs. Kahn’s BFS</h1>
+
+      <section class="doc-section" id="s1">
+        <h2>1. Introduction</h2>
+        <p>
+          Both DFS finish-time reversal and Kahn’s in-degree queue compute valid topological orderings of a DAG in
+          linear <code>&Theta;(V + E)</code> time while detecting cycles automatically. This lab implements and
+          benchmarks both strategies up to <code>200,000</code> vertices.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s2">
+        <h2>2. Problem Definition</h2>
+        <p>
+          Given a directed graph <code>G = (V, E)</code> as adjacency lists, return a permutation of vertices
+          satisfying <code>pos[u] &lt; pos[v]</code> for every edge <code>u &rarr; v</code>, or return
+          <code>false</code> if <code>G</code> contains a directed cycle.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s3">
+        <h2>3. Well-Commented C++17 Code</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>cpp/03_topological_sort.cpp (DFS + Cycle Detection)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>bool dfsVisit(int u, const std::vector&lt;std::vector&lt;int&gt;&gt;&amp; adj,
+              std::vector&lt;int&gt;&amp; state, std::vector&lt;int&gt;&amp; order) {
+    state[u] = 1; // Currently on recursion stack
+    for (int v : adj[u]) {
+        if (state[v] == 1) return false; // Back-edge =&gt; cycle
+        if (state[v] == 0 &amp;&amp; !dfsVisit(v, adj, state, order)) return false;
+    }
+    state[u] = 2; // Finished
+    order.push_back(u);
+    return true;
+}</pre>
+        </div>
+        <p>Full source (including Kahn’s BFS &amp; order validator): <a href="../cpp/03_topological_sort.cpp"><code>cpp/03_topological_sort.cpp</code></a>.</p>
+      </section>
+
+      <section class="doc-section" id="s4">
+        <h2>4. Dry Run</h2>
+        <p>6-vertex DAG: <code>5&rarr;{2,0}, 4&rarr;{0,1}, 2&rarr;{3}, 3&rarr;{1}</code>.</p>
+        <ul>
+          <li>DFS visits <code>0</code> (finishes), <code>1</code> (finishes), <code>2&rarr;3</code> (finishes 3, then 2), <code>4</code> (finishes), <code>5</code> (finishes).</li>
+          <li>Post-order list: <code>[0, 1, 3, 2, 4, 5]</code> &rArr; reversed: <strong><code>5 4 2 3 1 0</code></strong>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="s5">
+        <h2>5. Test Cases</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Category</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>TC-01</td><td>Normal</td><td>6-vertex standard DAG</td><td>Valid topological order</td><td><code>5 4 2 3 1 0</code> (verified)</td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-02</td><td>Boundary</td><td>1 isolated vertex (0 edges)</td><td><code>[0]</code></td><td><code>[0]</code></td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-03</td><td>Special</td><td>3-vertex directed cycle <code>0&rarr;1&rarr;2&rarr;0</code></td><td>Returns <code>false</code></td><td><code>false</code> (both DFS &amp; Kahn)</td><td><span class="badge badge-success">PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s6">
+        <h2>6. Sample Input &amp; Output</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Compiled Output · g++ -std=c++17 -O2 03_topological_sort.cpp</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>All 3 test cases PASSED.
+Sample DFS order for 6-vertex DAG: 5 4 2 3 1 0 
+
+Vertices,DFS_ms,Kahn_ms
+20000,0.306,0.399
+50000,1.001,0.902
+100000,2.273,1.707
+150000,3.206,2.709
+200000,4.313,3.836</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s7">
+        <h2>7. Time &amp; Space Complexity</h2>
+        <ul>
+          <li><strong>Best / Average / Worst Time:</strong> <code>&Theta;(V + E)</code> for both DFS and Kahn’s BFS.</li>
+          <li><strong>Auxiliary Space:</strong> <code>O(V)</code> for state/in-degree arrays and stack/queue.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="s8">
+        <h2>8. Performance Observation (Table &amp; Graph)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Vertices (E &approx; 4V)</th><th>DFS (ms)</th><th>Kahn’s BFS (ms)</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">20,000</td><td class="mono">0.306</td><td class="mono">0.399</td></tr>
+              <tr><td class="mono">50,000</td><td class="mono">1.001</td><td class="mono">0.902</td></tr>
+              <tr><td class="mono">100,000</td><td class="mono">2.273</td><td class="mono">1.707</td></tr>
+              <tr><td class="mono">150,000</td><td class="mono">3.206</td><td class="mono">2.709</td></tr>
+              <tr><td class="mono">200,000</td><td class="mono">4.313</td><td class="mono">3.836</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <strong>Linear Scaling: DFS vs. Kahn’s BFS (ms)</strong>
+            <button class="icon-btn" type="button" id="dl-topo">Download PNG</button>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-topo"></canvas></div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s9">
+        <h2>9. Comparison with Alternative Approach</h2>
+        <p>
+          Both scale linearly with <code>V + E</code>. Kahn’s iterative BFS avoids recursion-stack overflow on deep
+          chain DAGs and naturally supports lexicographically smallest topological ordering using a min-heap, while
+          DFS is simpler to combine with strongly connected components (SCC) or finish-time DP.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s10">
+        <h2>10. Brief Conclusion</h2>
+        <p>
+          Observed runtimes scale cleanly and linearly from <code>0.3 ms</code> at 20k vertices to ~<code>4 ms</code> at
+          200k vertices, confirming <code>&Theta;(V + E)</code> behavior for both DFS and Kahn’s algorithms.
+        </p>
+      </section>
+
+      <section class="doc-section" id="refs">
+        <h2>References</h2>
+        <ol>
+          <li>Cormen et al., <em>Introduction to Algorithms</em> (4th ed.), Section 20.4.</li>
+          <li>Kahn, A. B. (1962), <em>Topological Sorting of Large Networks</em>, CACM 5(11).</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="combinatorial.html">&larr; Lab 1.b Combinatorial</a>
+        <a class="btn btn-primary" href="skip-lists.html">Next: Lab 2 Skip Lists &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part B · Lab 1.c Topological Sorting</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.renderBenchmarkChart("chart-topo", {
+        xLabel: "Vertices (V)",
+        yLabel: "Time (ms)",
+        labels: ["20k", "50k", "100k", "150k", "200k"],
+        series: [
+          { name: "DFS Topological Sort", color: "#0f766e", data: [0.306, 1.001, 2.273, 3.206, 4.313] },
+          { name: "Kahn's BFS", color: "#b45309", data: [0.399, 0.902, 1.707, 2.709, 3.836] }
+        ],
+        downloadBtnId: "dl-topo",
+        fileName: "lab1c-topological-sort-benchmark.png"
+      });
+    });
+  </script>
+</body>
+</html>

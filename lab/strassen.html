@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 1.a: Strassen's Matrix Multiplication — Part B Lab | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link" href="../theory/index.html">Part A: Theory</a>
+        <a class="nav-link active" href="index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">Lab Sections</p>
+      <ul class="rail-list">
+        <li><a href="#s1">1. Introduction</a></li>
+        <li><a href="#s2">2. Problem Definition</a></li>
+        <li><a href="#s3">3. C++17 Code</a></li>
+        <li><a href="#s4">4. Dry Run</a></li>
+        <li><a href="#s5">5. Test Cases</a></li>
+        <li><a href="#s6">6. Sample Output</a></li>
+        <li><a href="#s7">7. Time Complexity</a></li>
+        <li><a href="#s8">8. Performance &amp; Graph</a></li>
+        <li><a href="#s9">9. Comparison</a></li>
+        <li><a href="#s10">10. Conclusion</a></li>
+        <li><a href="#refs">References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part B: Lab</a> <span>/</span>
+        <span>Lab 1.a · Strassen’s Multiplication</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-amber">Lab 1.a · C++17</span>
+        <a class="badge badge-accent" href="../theory/strassen.html">View Theory &rarr;</a>
+        <a class="badge" href="../cpp/01_strassen.cpp" download>Download 01_strassen.cpp</a>
+      </div>
+      <h1>Strassen’s Matrix Multiplication vs. Conventional</h1>
+
+      <section class="doc-section" id="s1">
+        <h2>1. Introduction</h2>
+        <p>
+          This lab implements Strassen’s recursive divide-and-conquer matrix multiplication in C++17 with automatic
+          power-of-two zero padding and a hybrid leaf cutoff (<code>cutoff = 32</code>), benchmarking it directly against
+          cache-friendly <code>i-k-j</code> conventional matrix multiplication.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s2">
+        <h2>2. Problem Definition</h2>
+        <p>
+          Given two square integer matrices <code>A</code> and <code>B</code> of dimension <code>n &times; n</code>, compute
+          the product matrix <code>C = A &times; B</code> where <code>C[i][j] = &Sigma;<sub>k=0..n-1</sub> A[i][k] &middot; B[k][j]</code>,
+          and compare empirical execution time across growing sizes <code>n &isin; {64, 128, 256, 512}</code>.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s3">
+        <h2>3. Well-Commented C++17 Code</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>cpp/01_strassen.cpp (Core Kernel)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>// Flat contiguous matrix representation for cache locality
+using Matrix = std::vector&lt;long long&gt;;
+
+Matrix conventionalMultiply(const Matrix&amp; A, const Matrix&amp; B, int n) {
+    Matrix C(static_cast&lt;size_t&gt;(n) * n, 0);
+    for (int i = 0; i &lt; n; ++i) {
+        for (int k = 0; k &lt; n; ++k) {
+            long long aik = A[static_cast&lt;size_t&gt;(i) * n + k];
+            for (int j = 0; j &lt; n; ++j)
+                C[static_cast&lt;size_t&gt;(i) * n + j] += aik * B[static_cast&lt;size_t&gt;(k) * n + j];
+        }
+    }
+    return C;
+}
+
+Matrix strassenRec(const Matrix&amp; A, const Matrix&amp; B, int n, int cutoff) {
+    if (n &lt;= cutoff) return conventionalMultiply(A, B, n);
+    int h = n / 2;
+    // Partition A, B into h x h quadrants, compute 7 products M1..M7,
+    // and combine into C11, C12, C21, C22.
+    // (See cpp/01_strassen.cpp for full implementation and padding wrapper.)
+}</pre>
+        </div>
+        <p>Full source with padding, assertions, and timing harness: <a href="../cpp/01_strassen.cpp"><code>cpp/01_strassen.cpp</code></a>.</p>
+      </section>
+
+      <section class="doc-section" id="s4">
+        <h2>4. Dry Run</h2>
+        <p>Input: <code>A = [[2, 3], [1, 4]]</code>, <code>B = [[5, 1], [2, 6]]</code>, <code>cutoff = 1</code>.</p>
+        <ul>
+          <li><code>M1 = (2+4)(5+6) = 66</code>, <code>M2 = (1+4)(5) = 25</code>, <code>M3 = 2(1-6) = -10</code>, <code>M4 = 4(2-5) = -12</code>.</li>
+          <li><code>M5 = (2+3)(6) = 30</code>, <code>M6 = (1-2)(5+1) = -6</code>, <code>M7 = (3-4)(2+6) = -8</code>.</li>
+          <li><code>C11 = 66 - 12 - 30 - 8 = 16</code>, <code>C12 = -10 + 30 = 20</code>, <code>C21 = 25 - 12 = 13</code>, <code>C22 = 66 - 25 - 10 - 6 = 25</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="s5">
+        <h2>5. Test Cases</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Category</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>TC-01</td><td>Normal</td><td>2&times;2: <code>[[2,3],[1,4]] &times; [[5,1],[2,6]]</code></td><td><code>[[16,20],[13,25]]</code></td><td><code>[[16,20],[13,25]]</code></td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-02</td><td>Boundary</td><td>1&times;1: <code>[7] &times; [-3]</code></td><td><code>[-21]</code></td><td><code>[-21]</code></td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-03</td><td>Special</td><td>3&times;3 non-power-of-two matrices</td><td>Matches <code>conventionalMultiply</code></td><td>Exact match</td><td><span class="badge badge-success">PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s6">
+        <h2>6. Sample Input &amp; Output</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Compiled Output · g++ -std=c++17 -O2 01_strassen.cpp</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>All 3 test cases (Normal, Boundary, Special) PASSED.
+Sample 2x2 output: [16, 20; 13, 25]
+
+Size,Conventional_ms,Strassen_ms
+64,0.000,0.000
+128,2.517,2.004
+256,15.589,15.550
+512,130.769,110.233</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s7">
+        <h2>7. Time &amp; Space Complexity</h2>
+        <ul>
+          <li><strong>Best / Average / Worst Case Time (Strassen):</strong> <code>&Theta;(n<sup>log<sub>2</sub>7</sup>) &approx; &Theta;(n<sup>2.8074</sup>)</code>.</li>
+          <li><strong>Best / Average / Worst Case Time (Conventional):</strong> <code>&Theta;(n<sup>3</sup>)</code>.</li>
+          <li><strong>Auxiliary Space:</strong> <code>O(n<sup>2</sup>)</code> for temporary quadrant sums and products.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="s8">
+        <h2>8. Performance Observation (Table &amp; Graph)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Matrix Size (n &times; n)</th><th>Conventional (ms)</th><th>Strassen (cutoff=32) (ms)</th><th>Observed Speedup</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">64</td><td class="mono">0.000</td><td class="mono">0.000</td><td class="mono">&lt; 1 ms tick</td></tr>
+              <tr><td class="mono">128</td><td class="mono">2.517</td><td class="mono">2.004</td><td class="mono">1.26&times; faster</td></tr>
+              <tr><td class="mono">256</td><td class="mono">15.589</td><td class="mono">15.550</td><td class="mono">1.00&times; (crossover)</td></tr>
+              <tr><td class="mono">512</td><td class="mono">130.769</td><td class="mono">110.233</td><td class="mono">1.19&times; faster</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <strong>Runtime Comparison: Conventional vs. Strassen (ms)</strong>
+            <button class="icon-btn" type="button" id="dl-strassen">Download PNG</button>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-strassen"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s9">
+        <h2>9. Comparison with Alternative Approach</h2>
+        <p>
+          Conventional <code>i-k-j</code> multiplication has zero allocation overhead and sequential memory streaming,
+          keeping it competitive up to <code>n = 256</code>. Above <code>n = 512</code>, Strassen’s reduced recursive
+          multiplication count (<code>7</code> vs. <code>8</code>) overcomes addition and heap-allocation overhead,
+          widening its lead as <code>n</code> grows.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s10">
+        <h2>10. Brief Conclusion</h2>
+        <p>
+          Hybrid Strassen multiplication (recursing down to a 32&times;32 base cutoff) combines asymptotic improvement
+          with cache-friendly leaf execution, validating both correctness across padded odd dimensions and measurable
+          speedup at <code>512 &times; 512</code>.
+        </p>
+      </section>
+
+      <section class="doc-section" id="refs">
+        <h2>References</h2>
+        <ol>
+          <li>Cormen et al., <em>Introduction to Algorithms</em> (4th ed.), Section 4.2.</li>
+          <li>Volker Strassen (1969), <em>Gaussian Elimination is Not Optimal</em>, Numerische Mathematik.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="index.html">&larr; Lab Hub</a>
+        <a class="btn btn-primary" href="combinatorial.html">Next: Lab 1.b Combinatorial &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part B · Lab 1.a Strassen’s Multiplication</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.renderBenchmarkChart("chart-strassen", {
+        xLabel: "Matrix Dimension (n)",
+        yLabel: "Time (ms)",
+        labels: [64, 128, 256, 512],
+        series: [
+          { name: "Conventional O(n^3)", color: "#b45309", data: [0.0, 2.517, 15.589, 130.769] },
+          { name: "Strassen O(n^2.81)", color: "#0f766e", data: [0.0, 2.004, 15.550, 110.233] }
+        ],
+        downloadBtnId: "dl-strassen",
+        fileName: "lab1a-strassen-benchmark.png"
+      });
+    });
+  </script>
+</body>
+</html>

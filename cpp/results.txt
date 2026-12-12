@@ -1,0 +1,65 @@
+=== 01_strassen.cpp ===
+All 3 test cases (Normal, Boundary, Special) PASSED.
+Sample 2x2 output: [16, 20; 13, 25]
+
+Size,Conventional_ms,Strassen_ms
+64,0.000,0.000
+128,2.517,2.004
+256,15.589,15.550
+512,130.769,110.233
+
+=== 02_combinatorial.cpp ===
+All 3 test cases PASSED.
+Permutations of {1,2,3}: [123] [132] [213] [231] [312] [321] 
+
+N,Permutations_ms,GraySubsets_100x_ms
+7,0.000,0.000
+8,0.000,0.000
+9,1.038,0.000
+10,8.963,0.000
+11,92.659,0.000
+
+=== 03_topological_sort.cpp ===
+All 3 test cases PASSED.
+Sample DFS order for 6-vertex DAG: 5 4 2 3 1 0 
+
+Vertices,DFS_ms,Kahn_ms
+20000,0.306,0.399
+50000,1.001,0.902
+100000,2.273,1.707
+150000,3.206,2.709
+200000,4.313,3.836
+
+=== 04_skip_lists.cpp ===
+All 3 test cases PASSED.
+Key 20 present: true, Key 10 after delete: false
+
+N,SkipList_ms,AVL_ms
+1000,0.9750,0.0000
+5000,1.5020,1.0030
+10000,4.0020,1.5020
+20000,7.5060,5.0090
+40000,18.5250,9.0150
+
+=== 05_boyer_moore.cpp ===
+All 3 test cases PASSED.
+Pattern 'ALGO' found at index: 23
+
+TextLen,BruteForce_ms,BoyerMoore_ms
+200000,0.199,0.100
+500000,0.430,0.200
+1000000,1.004,0.402
+1500000,1.523,0.501
+2000000,1.811,0.753
+
+=== 06_tsp_branch_bound.cpp ===
+All 3 test cases PASSED.
+4-city optimal tour cost: 80 | Path: 0 2 3 1 0 
+
+Cities,BruteForce_ms,BranchAndBound_ms,NodesExpanded
+7,0.000,1.008,10
+8,0.000,0.000,14
+9,0.000,0.000,9
+10,2.534,0.000,31
+11,22.096,0.000,22
+

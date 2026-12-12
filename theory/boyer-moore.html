@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boyer–Moore Pattern Matching — Part A Theory | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link active" href="index.html">Part A: Theory</a>
+        <a class="nav-link" href="../lab/index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">On This Page</p>
+      <ul class="rail-list">
+        <li><a href="#intro">1. Introduction &amp; Context</a></li>
+        <li><a href="#description">2. Topic Description</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudocode">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Complexity Analysis</a></li>
+        <li><a href="#applications">6. Applications &amp; References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part A: Theory</a> <span>/</span>
+        <span>Boyer–Moore Pattern Matching</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-accent">Topic iv.a · Space–Time Tradeoffs</span>
+        <a class="badge badge-amber" href="../lab/boyer-moore.html">View Lab 3 (C++) &rarr;</a>
+      </div>
+      <h1>Boyer–Moore String Pattern Matching</h1>
+      <p>
+        Developed by Robert S. Boyer and J Strother Moore (1977), this string-matching algorithm trades small
+        preprocessing tables for large pattern shifts—scanning characters <strong>right-to-left</strong> inside each
+        alignment window so common mismatches skip up to <em>m</em> characters at once.
+      </p>
+
+      <section class="doc-section" id="intro">
+        <h2>1. Introduction &amp; Context</h2>
+        <p>
+          Naive pattern matching aligns pattern <code>P[0..m-1]</code> at every index <code>s</code> of text
+          <code>T[0..n-1]</code> and scans left-to-right, wasting up to <code>O(mn)</code> comparisons. By spending
+          <code>O(m + |&Sigma;|)</code> preprocessing space before searching, Boyer–Moore often inspects fewer than
+          <code>n / m</code> characters on natural-language text (sublinear average time!).
+        </p>
+      </section>
+
+      <section class="doc-section" id="description">
+        <h2>2. Topic Description</h2>
+        <p>When comparing <code>P</code> right-to-left against <code>T[s .. s + m - 1]</code>, suppose mismatch occurs at pattern index <code>j</code> against text character <code>c = T[s + j]</code>:</p>
+        <ul>
+          <li><strong>Bad-Character Rule:</strong> Precompute <code>last[c]</code> = rightmost index of character <code>c</code> in <code>P</code> (or <code>-1</code> if absent). Shift by <code>max(1, j - last[c])</code> to align the rightmost occurrence of <code>c</code> in <code>P</code> beneath <code>T[s + j]</code>.</li>
+          <li><strong>Good-Suffix Rule:</strong> If suffix <code>P[j+1..m-1]</code> already matched before the mismatch at <code>j</code>, shift to align the next rightmost occurrence of that suffix in <code>P</code> (not preceded by <code>P[j]</code>), or the longest prefix of <code>P</code> matching a suffix of the matched region.</li>
+          <li><strong>Combined Shift:</strong> Advance <code>s</code> by <code>max(badCharShift, goodSuffixShift)</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="examples">
+        <h2>3. Worked Examples</h2>
+
+        <h3>Example 1 — Character Absent from Pattern (Full Jump of <code>m</code>)</h3>
+        <p>
+          Text: <code>T = "ALGORITHM_DESIGN"</code>, Pattern: <code>P = "SIGN"</code> (<code>m = 4</code>).
+          <br>At <code>s = 0</code> (window <code>"ALGO"</code>): compare <code>P[3]='N'</code> with <code>T[3]='O'</code>.
+          Since <code>'O'</code> is not in <code>"SIGN"</code> (<code>last['O'] = -1</code>), shift is
+          <code>3 - (-1) = 4</code>! Window jumps straight to <code>s = 4</code> (<code>"RITH"</code>) without inspecting indices 0–2.
+        </p>
+
+        <h3>Example 2 — Bad-Character Alignment When Character Exists</h3>
+        <p>
+          Text: <code>T = "TEAM_MASTERY"</code>, Pattern: <code>P = "ASTER"</code> (<code>m = 5</code>).
+          <br>Bad-char table: <code>A:0, S:1, T:2, E:3, R:4</code>.
+          <br>At <code>s = 0</code> (<code>"TEAM_"</code>): <code>P[4]='R'</code> vs <code>T[4]='_'</code> &rArr; shift 5 to <code>s = 5</code> (<code>"MASTE"</code>).
+          <br>At <code>s = 5</code>: <code>P[4]='R'</code> vs <code>T[9]='E'</code>. Since <code>last['E'] = 3</code>, shift = <code>4 - 3 = 1</code> &rArr; <code>s = 6</code> (<code>"ASTER"</code>).
+          <br>At <code>s = 6</code>: all 5 characters match from right to left &rarr; <strong>Match found at index 6!</strong>
+        </p>
+
+        <h3>Example 3 — Good-Suffix Rule Outperforming Bad-Character</h3>
+        <p>
+          Pattern: <code>P = "CBABAB"</code> (<code>m = 6</code>), Text window ends in mismatch against <code>'C'</code> at
+          <code>j = 1</code> after matching suffix <code>"ABAB"</code>. Bad-character says <code>last['C'] = 0</code>
+          (shift = <code>1 - 0 = 1</code>), whereas the matched suffix <code>"ABAB"</code> re-occurs inside <code>P</code>
+          starting at index 2 (<code>P[2..5]</code> has prefix match <code>"AB"</code> at <code>P[2..3]</code>), so Good-Suffix
+          safely shifts by <strong>2</strong> positions instead of 1.
+        </p>
+      </section>
+
+      <section class="doc-section" id="pseudocode">
+        <h2>4. Algorithm / Pseudocode</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Pseudocode · BoyerMooreHorspool / BadChar Search</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>PROCEDURE BuildBadCharTable(P, m)
+    FOR c IN Alphabet DO last[c] &lt;- -1
+    FOR i &lt;- 0 TO m - 1 DO last[P[i]] &lt;- i
+    RETURN last
+END PROCEDURE
+
+PROCEDURE BoyerMooreSearch(T, n, P, m)
+    last &lt;- BuildBadCharTable(P, m)
+    ComputeGoodSuffixShifts(P, m, gsShift)
+    s &lt;- 0
+    WHILE s &lt;= n - m DO
+        j &lt;- m - 1
+        WHILE j &gt;= 0 AND P[j] = T[s + j] DO
+            j &lt;- j - 1
+        END WHILE
+        IF j &lt; 0 THEN
+            REPORT MatchAt(s)
+            s &lt;- s + gsShift[0]
+        ELSE
+            bcShift &lt;- max(1, j - last[T[s + j]])
+            s &lt;- s + max(bcShift, gsShift[j + 1])
+        END IF
+    END WHILE
+END PROCEDURE</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="complexity">
+        <h2>5. Time &amp; Space Complexity Analysis</h2>
+        <ul>
+          <li><strong>Best Case (Sublinear):</strong> <strong><code>&Omega;(n / m)</code></strong> when mismatched characters at the right end do not appear in <code>P</code>.</li>
+          <li><strong>Average Case:</strong> <strong><code>O(n / m)</code></strong> on large alphabets (ASCII / English text).</li>
+          <li><strong>Worst Case:</strong> <strong><code>O(n + m)</code></strong> with Galil's rule on full Boyer–Moore; <code>O(n &middot; m)</code> for the simplified bad-character-only variant on repetitive strings like <code>T = "AAAA..."</code>, <code>P = "BAAA"</code>.</li>
+          <li><strong>Preprocessing &amp; Space:</strong> <strong><code>O(m + |&Sigma;|)</code></strong> extra space for the shift tables.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="applications">
+        <h2>6. Applications &amp; References</h2>
+        <ul>
+          <li>High-speed text search tools (GNU <code>grep</code> uses a Boyer–Moore–Horspool variant).</li>
+          <li>IDE find-in-files engines, plagiarism detectors, and intrusion-detection signature scanners.</li>
+          <li>Bioinformatics substring lookups when searching large genomic reference sequences.</li>
+        </ul>
+        <p><strong>References:</strong></p>
+        <ol>
+          <li>Boyer, R. S., &amp; Moore, J. S. (1977). <em>A Fast String Searching Algorithm</em>. CACM 20(10), 762–772.</li>
+          <li>Levitin, A. <em>Introduction to the Design and Analysis of Algorithms</em> (3rd ed.), Section 7.2.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="skip-lists.html">&larr; Skip Lists</a>
+        <a class="btn btn-primary" href="tsp-branch-and-bound.html">Next: TSP Branch &amp; Bound &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part A · Boyer–Moore Pattern Matching</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

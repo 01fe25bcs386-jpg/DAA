@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strassen's Matrix Multiplication — Part A Theory | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link active" href="index.html">Part A: Theory</a>
+        <a class="nav-link" href="../lab/index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">On This Page</p>
+      <ul class="rail-list">
+        <li><a href="#intro">1. Introduction &amp; Context</a></li>
+        <li><a href="#description">2. Topic Description</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudocode">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Complexity Analysis</a></li>
+        <li><a href="#applications">6. Applications &amp; References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part A: Theory</a> <span>/</span>
+        <span>Strassen’s Matrix Multiplication</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-accent">Topic ii.a · Divide &amp; Conquer</span>
+        <a class="badge badge-amber" href="../lab/strassen.html">View Lab 1.a (C++) &rarr;</a>
+      </div>
+      <h1>Strassen’s Matrix Multiplication</h1>
+      <p>
+        Standard matrix multiplication takes &Theta;(n<sup>3</sup>) scalar multiplications. In 1969, Volker Strassen
+        proved that &Omega;(n<sup>3</sup>) is not a lower bound by computing the product of two 2&times;2 block matrices
+        using <strong>7 recursive multiplications instead of 8</strong>.
+      </p>
+
+      <section class="doc-section" id="intro">
+        <h2>1. Introduction &amp; Context</h2>
+        <p>
+          A straightforward divide-and-conquer split of two <em>n &times; n</em> matrices into four
+          <code>(n/2) &times; (n/2)</code> quadrants still requires 8 recursive sub-matrix products:
+          <code>T(n) = 8T(n/2) + &Theta;(n<sup>2</sup>)</code>, which solves to &Theta;(n<sup>3</sup>).
+          Because scalar multiplications dominate recursive branching, trading one multiplication for several extra
+          matrix additions lowers the exponent of <em>n</em> below 3.
+        </p>
+      </section>
+
+      <section class="doc-section" id="description">
+        <h2>2. Topic Description</h2>
+        <p>
+          Partition square matrices <code>A</code> and <code>B</code> (padded to a power of 2 if needed) into quadrants:
+          <code>A = [[A11, A12], [A21, A22]]</code> and <code>B = [[B11, B12], [B21, B22]]</code>.
+          Strassen defines seven intermediate products:
+        </p>
+        <div class="code-block">
+          <div class="code-bar"><span>Strassen's 7 Products &amp; Quadrant Assembly</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>M1 = (A11 + A22) * (B11 + B22)
+M2 = (A21 + A22) * B11
+M3 = A11 * (B12 - B22)
+M4 = A22 * (B21 - B11)
+M5 = (A11 + A12) * B22
+M6 = (A21 - A11) * (B11 + B12)
+M7 = (A12 - A22) * (B21 + B22)
+
+C11 = M1 + M4 - M5 + M7
+C12 = M3 + M5
+C21 = M2 + M4
+C22 = M1 - M2 + M3 + M6</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="examples">
+        <h2>3. Worked Examples</h2>
+
+        <h3>Example 1 — Exact 2&times;2 Computation</h3>
+        <p>Let <code>A = [[2, 3], [1, 4]]</code> and <code>B = [[5, 1], [2, 6]]</code>.</p>
+        <ul>
+          <li><code>M1 = (2 + 4)(5 + 6) = 6 &times; 11 = 66</code></li>
+          <li><code>M2 = (1 + 4)(5) = 5 &times; 5 = 25</code></li>
+          <li><code>M3 = 2(1 - 6) = -10</code></li>
+          <li><code>M4 = 4(2 - 5) = -12</code></li>
+          <li><code>M5 = (2 + 3)(6) = 30</code></li>
+          <li><code>M6 = (1 - 2)(5 + 1) = -6</code></li>
+          <li><code>M7 = (3 - 4)(2 + 6) = -8</code></li>
+        </ul>
+        <p>
+          Assembling: <code>C11 = 66 + (-12) - 30 + (-8) = 16</code>, <code>C12 = -10 + 30 = 20</code>,
+          <code>C21 = 25 + (-12) = 13</code>, <code>C22 = 66 - 25 + (-10) + (-6) = 25</code>.
+          Result: <code>[[16, 20], [13, 25]]</code> (matches <code>2&middot;5+3&middot;2=16</code>, etc.).
+        </p>
+
+        <h3>Example 2 — Non-Power-of-Two Matrix (3&times;3 Zero-Padding)</h3>
+        <p>
+          To multiply two <code>3 &times; 3</code> matrices, pad both with one zero row and one zero column to obtain
+          <code>4 &times; 4</code> matrices. After running Strassen’s recursion down to <code>2 &times; 2</code> (or a
+          crossover cutoff), slice off row 4 and column 4 from the resulting matrix <code>C</code>. Zero entries never
+          alter valid inner products.
+        </p>
+
+        <h3>Example 3 — Crossover Point &amp; Operation Count for <code>n = 64</code></h3>
+        <p>
+          At <code>n = 64</code>, naive multiplication performs <code>64<sup>3</sup> = 262,144</code> scalar multiplications.
+          Pure Strassen down to <code>1 &times; 1</code> requires <code>7<sup>6</sup> = 117,649</code> multiplications
+          (~55% fewer), though its 18 matrix additions per level introduce constant-factor overhead. In practice,
+          switching to iterative multiplication at a leaf cutoff (e.g., <code>n &le; 32</code> or <code>64</code>)
+          maximizes cache efficiency.
+        </p>
+      </section>
+
+      <section class="doc-section" id="pseudocode">
+        <h2>4. Algorithm / Pseudocode</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Pseudocode · StrassenMultiply(A, B, n)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>PROCEDURE StrassenMultiply(A, B, n)
+    IF n &lt;= THRESHOLD THEN
+        RETURN ConventionalMultiply(A, B, n)
+    END IF
+
+    Partition A into A11, A12, A21, A22 of size (n/2) x (n/2)
+    Partition B into B11, B12, B21, B22 of size (n/2) x (n/2)
+
+    M1 &lt;- StrassenMultiply(Add(A11, A22), Add(B11, B22), n/2)
+    M2 &lt;- StrassenMultiply(Add(A21, A22), B11, n/2)
+    M3 &lt;- StrassenMultiply(A11, Sub(B12, B22), n/2)
+    M4 &lt;- StrassenMultiply(A22, Sub(B21, B11), n/2)
+    M5 &lt;- StrassenMultiply(Add(A11, A12), B22, n/2)
+    M6 &lt;- StrassenMultiply(Sub(A21, A11), Add(B11, B12), n/2)
+    M7 &lt;- StrassenMultiply(Sub(A12, A22), Add(B21, B22), n/2)
+
+    C11 &lt;- M1 + M4 - M5 + M7
+    C12 &lt;- M3 + M5
+    C21 &lt;- M2 + M4
+    C22 &lt;- M1 - M2 + M3 + M6
+
+    RETURN Combine(C11, C12, C21, C22)
+END PROCEDURE</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="complexity">
+        <h2>5. Time &amp; Space Complexity Analysis</h2>
+        <ul>
+          <li><strong>Recurrence:</strong> <code>T(n) = 7T(n/2) + &Theta;(n<sup>2</sup>)</code>.</li>
+          <li><strong>Time Complexity (Best / Average / Worst):</strong> By Case 1 of the Master Theorem,
+            <code>n<sup>log<sub>2</sub>7</sup> &approx; n<sup>2.8074</sup></code> dominates <code>n<sup>2</sup></code>, so
+            <strong><code>&Theta;(n<sup>log<sub>2</sub>7</sup>) &approx; &Theta;(n<sup>2.81</sup>)</code></strong>.</li>
+          <li><strong>Space Complexity:</strong> <code>O(n<sup>2</sup>)</code> auxiliary memory across recursion levels
+            (since submatrices at depth <em>i</em> require <code>O((n/2<sup>i</sup>)<sup>2</sup>)</code>, forming a
+            convergent geometric series), plus <code>O(log n)</code> call-stack frames.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="applications">
+        <h2>6. Applications &amp; References</h2>
+        <ul>
+          <li>Large dense linear algebra kernels (hybrid BLAS libraries with Strassen above cutoff thresholds).</li>
+          <li>Fast computation of graph transitive closures and all-pairs shortest-path reductions via Boolean matrix products.</li>
+          <li>Signal processing, scientific finite-element solvers, and high-dimensional linear transforms.</li>
+        </ul>
+        <p><strong>References:</strong></p>
+        <ol>
+          <li>Strassen, V. (1969). <em>Gaussian Elimination is Not Optimal</em>. Numerische Mathematik, 13(4), 354–356.</li>
+          <li>Cormen et al. <em>Introduction to Algorithms</em> (4th ed.), Section 4.2.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="master-theorem.html">&larr; Master Theorem</a>
+        <a class="btn btn-primary" href="combinatorial.html">Next: Combinatorial Objects &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part A · Strassen’s Matrix Multiplication</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

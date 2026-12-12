@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 2: Skip Lists vs. AVL Tree — Part B Lab | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link" href="../theory/index.html">Part A: Theory</a>
+        <a class="nav-link active" href="index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">Lab Sections</p>
+      <ul class="rail-list">
+        <li><a href="#s1">1. Introduction</a></li>
+        <li><a href="#s2">2. Problem Definition</a></li>
+        <li><a href="#s3">3. C++17 Code</a></li>
+        <li><a href="#s4">4. Dry Run</a></li>
+        <li><a href="#s5">5. Test Cases</a></li>
+        <li><a href="#s6">6. Sample Output</a></li>
+        <li><a href="#s7">7. Time Complexity</a></li>
+        <li><a href="#s8">8. Performance &amp; Graph</a></li>
+        <li><a href="#s9">9. Comparison</a></li>
+        <li><a href="#s10">10. Conclusion</a></li>
+        <li><a href="#refs">References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part B: Lab</a> <span>/</span>
+        <span>Lab 2 · Skip Lists vs. AVL Tree</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-amber">Lab 2 · C++17</span>
+        <a class="badge badge-accent" href="../theory/skip-lists.html">View Theory &rarr;</a>
+        <a class="badge" href="../cpp/04_skip_lists.cpp" download>Download 04_skip_lists.cpp</a>
+      </div>
+      <h1>Skip Lists vs. Balanced AVL Tree</h1>
+
+      <section class="doc-section" id="s1">
+        <h2>1. Introduction</h2>
+        <p>
+          Skip Lists achieve logarithmic lookup, insertion, and deletion using randomized forward-pointer towers rather
+          than deterministic tree rotations. This lab builds both a Skip List (<code>p = 0.5</code>) and an AVL Tree
+          in C++17 and measures combined insert + search throughput up to <code>40,000</code> keys.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s2">
+        <h2>2. Problem Definition</h2>
+        <p>
+          Implement an ordered dynamic set supporting <code>insert(key)</code>, <code>search(key)</code>, and
+          <code>erase(key)</code> using both a multi-level Skip List and a height-balanced AVL Tree, validating
+          identical semantics across edge cases and comparing runtime scaling.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s3">
+        <h2>3. Well-Commented C++17 Code</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>cpp/04_skip_lists.cpp (SkipList Search &amp; Insert)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>bool search(int key) const {
+    Node* cur = head;
+    for (int i = level; i &gt;= 0; --i) {
+        while (cur-&gt;forward[i] &amp;&amp; cur-&gt;forward[i]-&gt;key &lt; key)
+            cur = cur-&gt;forward[i];
+    }
+    cur = cur-&gt;forward[0];
+    return cur &amp;&amp; cur-&gt;key == key;
+}</pre>
+        </div>
+        <p>Full source (SkipList + AVLTree): <a href="../cpp/04_skip_lists.cpp"><code>cpp/04_skip_lists.cpp</code></a>.</p>
+      </section>
+
+      <section class="doc-section" id="s4">
+        <h2>4. Dry Run</h2>
+        <p>
+          Inserting <code>[15, 5, 25, 10, 20]</code> keeps Level 0 sorted as <code>5 &rarr; 10 &rarr; 15 &rarr; 20 &rarr; 25</code>.
+          Searching for <code>20</code> drops from the highest express lane down to <code>15@L0</code> and steps once to <code>20</code>.
+          Deleting <code>10</code> relinks predecessor pointers across every level where <code>10</code> appeared, and
+          <code>search(10)</code> subsequently returns <code>false</code>.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s5">
+        <h2>5. Test Cases</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Category</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>TC-01</td><td>Normal</td><td>Insert <code>{15,5,25,10,20}</code>, search <code>20</code>, erase <code>10</code></td><td><code>20</code> found; <code>10</code> removed</td><td>Exact match (both DS)</td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-02</td><td>Boundary</td><td>Search &amp; erase on empty Skip List</td><td><code>false</code>, no crash</td><td><code>false</code></td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-03</td><td>Special</td><td>Duplicate key <code>10</code> insert + erase once</td><td>Duplicate ignored; single erase removes key</td><td><code>search(10) == false</code></td><td><span class="badge badge-success">PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s6">
+        <h2>6. Sample Input &amp; Output</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Compiled Output · g++ -std=c++17 -O2 04_skip_lists.cpp</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>All 3 test cases PASSED.
+Key 20 present: true, Key 10 after delete: false
+
+N,SkipList_ms,AVL_ms
+1000,0.9750,0.0000
+5000,1.5020,1.0030
+10000,4.0020,1.5020
+20000,7.5060,5.0090
+40000,18.5250,9.0150</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s7">
+        <h2>7. Time &amp; Space Complexity</h2>
+        <ul>
+          <li><strong>Skip List:</strong> Best <code>&Omega;(1)</code> (front key), Expected/Average <code>O(log n)</code>, Worst <code>O(n)</code>; Expected space <code>O(n)</code>.</li>
+          <li><strong>AVL Tree:</strong> Best <code>&Omega;(1)</code>, Average/Worst <code>O(log n)</code> guaranteed; Space <code>O(n)</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="s8">
+        <h2>8. Performance Observation (Table &amp; Graph)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Keys (N inserts + N searches)</th><th>Skip List (ms)</th><th>AVL Tree (ms)</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">1,000</td><td class="mono">0.9750</td><td class="mono">0.0000</td></tr>
+              <tr><td class="mono">5,000</td><td class="mono">1.5020</td><td class="mono">1.0030</td></tr>
+              <tr><td class="mono">10,000</td><td class="mono">4.0020</td><td class="mono">1.5020</td></tr>
+              <tr><td class="mono">20,000</td><td class="mono">7.5060</td><td class="mono">5.0090</td></tr>
+              <tr><td class="mono">40,000</td><td class="mono">18.5250</td><td class="mono">9.0150</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <strong>Insert + Lookup Workload: Skip List vs. AVL Tree (ms)</strong>
+            <button class="icon-btn" type="button" id="dl-skip">Download PNG</button>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-skip"></canvas></div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s9">
+        <h2>9. Comparison with Alternative Approach</h2>
+        <p>
+          The AVL Tree executed ~<code>2&times;</code> faster in single-threaded C++ because every node has a fixed-size
+          struct (no per-node <code>std::vector</code> heap allocation for forward pointers) and tighter height bounds
+          (<code>1.44 log<sub>2</sub> n</code> vs. Skip List’s expected <code>2 log<sub>2</sub> n</code> comparisons).
+          However, Skip Lists remain far easier to make lock-free for concurrent multi-threaded workloads and support
+          sequential Level-0 range scans trivially.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s10">
+        <h2>10. Brief Conclusion</h2>
+        <p>
+          Both structures exhibit smooth <code>O(n log n)</code> total workload scaling up to 40,000 keys, with AVL
+          winning on single-threaded pointer overhead while Skip Lists offer superior simplicity and concurrency potential.
+        </p>
+      </section>
+
+      <section class="doc-section" id="refs">
+        <h2>References</h2>
+        <ol>
+          <li>Pugh, W. (1990), <em>Skip Lists: A Probabilistic Alternative to Balanced Trees</em>, CACM.</li>
+          <li>Adelson-Velsky &amp; Landis (1962), <em>An Algorithm for the Organization of Information</em>.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="topological-sort.html">&larr; Lab 1.c Topological Sort</a>
+        <a class="btn btn-primary" href="boyer-moore.html">Next: Lab 3 Boyer–Moore &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part B · Lab 2 Skip Lists vs. AVL</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.renderBenchmarkChart("chart-skip", {
+        xLabel: "Number of Keys (N)",
+        yLabel: "Time (ms)",
+        labels: ["1k", "5k", "10k", "20k", "40k"],
+        series: [
+          { name: "Skip List", color: "#b45309", data: [0.975, 1.502, 4.002, 7.506, 18.525] },
+          { name: "AVL Tree", color: "#0f766e", data: [0.0, 1.003, 1.502, 5.009, 9.015] }
+        ],
+        downloadBtnId: "dl-skip",
+        fileName: "lab2-skiplist-vs-avl.png"
+      });
+    });
+  </script>
+</body>
+</html>

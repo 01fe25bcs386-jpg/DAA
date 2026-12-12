@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skip Lists — Part A Theory | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link active" href="index.html">Part A: Theory</a>
+        <a class="nav-link" href="../lab/index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">On This Page</p>
+      <ul class="rail-list">
+        <li><a href="#intro">1. Introduction &amp; Context</a></li>
+        <li><a href="#description">2. Topic Description</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudocode">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Complexity Analysis</a></li>
+        <li><a href="#applications">6. Applications &amp; References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part A: Theory</a> <span>/</span>
+        <span>Skip Lists</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-accent">Topic iii.a · Advanced Data Structures</span>
+        <a class="badge badge-amber" href="../lab/skip-lists.html">View Lab 2 (C++) &rarr;</a>
+      </div>
+      <h1>Skip Lists</h1>
+      <p>
+        Invented by William Pugh (1989), a Skip List is a probabilistic multi-layered linked list that achieves
+        <strong>expected <code>O(log n)</code></strong> search, insertion, and deletion without needing complex
+        tree rotations or strict rebalancing invariants.
+      </p>
+
+      <section class="doc-section" id="intro">
+        <h2>1. Introduction &amp; Context</h2>
+        <p>
+          Searching a standard sorted singly linked list takes <code>O(n)</code> time because you cannot jump over nodes.
+          Balanced trees (AVL, Red-Black) solve this with <code>O(log n)</code> lookup, but require intricate
+          rotations and pointer recoloring during updates—especially under concurrency. A Skip List stacks sparser
+          express lanes above a sorted base list, using randomized coin flips to maintain balance probabilistically.
+        </p>
+      </section>
+
+      <section class="doc-section" id="description">
+        <h2>2. Topic Description</h2>
+        <ul>
+          <li><strong>Level 0:</strong> Contains all <em>n</em> keys in sorted ascending order, anchored by a sentinel
+            <code>header</code> (&minus;&infin;) and <code>NIL</code> (+&infin;).</li>
+          <li><strong>Express Levels 1..L:</strong> Each node promoted to level <em>i</em> appears on level <em>i + 1</em>
+            independently with probability <code>p</code> (typically <code>p = 0.5</code>), capped at <code>MAX_LEVEL</code>.</li>
+          <li><strong>Search Path:</strong> Start at <code>header</code> on the highest active level. Move right while
+            <code>curr.forward[lvl].key &lt; target</code>; otherwise drop down one level and repeat until level 0.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="examples">
+        <h2>3. Worked Examples</h2>
+
+        <h3>Example 1 — Searching for <code>28</code> in a 3-Level Skip List</h3>
+        <p>Suppose sorted keys are <code>[5, 12, 19, 28, 35, 42]</code> with towers:</p>
+        <pre class="mono">L2: head ------------------------> 19 -------------------> NIL
+L1: head ---------> 12 ----------> 19 ----------> 35 ----> NIL
+L0: head -> 5 ----> 12 ----------> 19 -> 28 ----> 35 -> 42 -> NIL</pre>
+        <p>
+          Trace for <code>28</code>: Start at <code>head@L2</code> &rarr; move to <code>19@L2</code> (next is NIL &ge; 28)
+          &rarr; drop to <code>19@L1</code> (next is <code>35 &gt; 28</code>) &rarr; drop to <code>19@L0</code> &rarr; step
+          right to <code>28@L0</code>. Found in 4 comparisons!
+        </p>
+
+        <h3>Example 2 — Inserting <code>24</code> with Random Level 1 (Coin Flips: H, T)</h3>
+        <p>
+          Using the search path, record <code>update[lvl]</code> (the rightmost node before 24 at each level):
+          <code>update[2] = 19</code>, <code>update[1] = 19</code>, <code>update[0] = 19</code>.
+          Coin flips give level 1, so we splice node <code>24</code> after <code>19</code> at L0 and L1 only:
+          <code>24.forward[0] = 28</code>, <code>19.forward[0] = 24</code>; <code>24.forward[1] = 35</code>, <code>19.forward[1] = 24</code>.
+        </p>
+
+        <h3>Example 3 — Deleting <code>19</code></h3>
+        <p>
+          Locate <code>19</code> and populate <code>update[0..2] = [12, 12, head]</code>.
+          At levels 0, 1, and 2, bypass <code>19</code>: <code>head.forward[2] = NIL</code>,
+          <code>12.forward[1] = 24</code>, <code>12.forward[0] = 24</code>.
+          If L2 becomes empty (<code>head.forward[2] == NIL</code>), decrement <code>currentMaxLevel</code> from 2 to 1.
+        </p>
+      </section>
+
+      <section class="doc-section" id="pseudocode">
+        <h2>4. Algorithm / Pseudocode</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Pseudocode · SkipList Search &amp; Insert</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>PROCEDURE Search(list, target)
+    curr &lt;- list.header
+    FOR lvl &lt;- list.level DOWNTO 0 DO
+        WHILE curr.forward[lvl] != NIL AND curr.forward[lvl].key &lt; target DO
+            curr &lt;- curr.forward[lvl]
+        END WHILE
+    END FOR
+    curr &lt;- curr.forward[0]
+    RETURN (curr != NIL AND curr.key = target)
+END PROCEDURE
+
+PROCEDURE Insert(list, key)
+    update[0..MAX_LEVEL] &lt;- list.header
+    curr &lt;- list.header
+    FOR lvl &lt;- list.level DOWNTO 0 DO
+        WHILE curr.forward[lvl] != NIL AND curr.forward[lvl].key &lt; key DO
+            curr &lt;- curr.forward[lvl]
+        END WHILE
+        update[lvl] &lt;- curr
+    END FOR
+    curr &lt;- curr.forward[0]
+    IF curr = NIL OR curr.key != key THEN
+        newLvl &lt;- RandomLevel(p = 0.5)
+        IF newLvl &gt; list.level THEN
+            FOR i &lt;- list.level + 1 TO newLvl DO update[i] &lt;- list.header
+            list.level &lt;- newLvl
+        END IF
+        node &lt;- CreateNode(key, newLvl)
+        FOR i &lt;- 0 TO newLvl DO
+            node.forward[i] &lt;- update[i].forward[i]
+            update[i].forward[i] &lt;- node
+        END FOR
+    END IF
+END PROCEDURE</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="complexity">
+        <h2>5. Time &amp; Space Complexity Analysis</h2>
+        <ul>
+          <li><strong>Search / Insert / Delete (Expected / Average):</strong> <strong><code>O(log n)</code></strong>
+            with high probability (with <code>p = 0.5</code>, expected search path length is &le; <code>2 log<sub>2</sub> n</code>).</li>
+          <li><strong>Worst Case (Pathological RNG):</strong> <code>O(n)</code> if every coin flip fails and all nodes stay at level 0
+            (probability <code>2<sup>-n</sup></code>, negligible in practice).</li>
+          <li><strong>Expected Space:</strong> Each node has expected height <code>1 / (1 - p) = 2</code> pointers for <code>p = 0.5</code>,
+            giving <strong><code>O(n)</code></strong> expected pointer overhead.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="applications">
+        <h2>6. Applications &amp; References</h2>
+        <ul>
+          <li><strong>Redis Sorted Sets (ZSET):</strong> Uses Skip Lists for fast range queries and <code>O(log n)</code> rank lookups.</li>
+          <li><strong>LevelDB &amp; RocksDB MemTables:</strong> Lock-free concurrent skip lists handle high-throughput writes.</li>
+          <li><strong>Lucene Inverted Indexes:</strong> Skip pointers accelerate posting-list intersections.</li>
+        </ul>
+        <p><strong>References:</strong></p>
+        <ol>
+          <li>Pugh, W. (1990). <em>Skip Lists: A Probabilistic Alternative to Balanced Trees</em>. CACM 33(6), 668–676.</li>
+          <li>Morin, P. <em>Open Data Structures</em>, Chapter 4 (Skiplists).</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="topological-sort.html">&larr; Topological Sorting</a>
+        <a class="btn btn-primary" href="boyer-moore.html">Next: Boyer–Moore Matching &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part A · Skip Lists</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topological Sorting (DFS) — Part A Theory | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link active" href="index.html">Part A: Theory</a>
+        <a class="nav-link" href="../lab/index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">On This Page</p>
+      <ul class="rail-list">
+        <li><a href="#intro">1. Introduction &amp; Context</a></li>
+        <li><a href="#description">2. Topic Description</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudocode">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Complexity Analysis</a></li>
+        <li><a href="#applications">6. Applications &amp; References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part A: Theory</a> <span>/</span>
+        <span>Topological Sorting (DFS)</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-accent">Topic ii.c · Graph Traversal</span>
+        <a class="badge badge-amber" href="../lab/topological-sort.html">View Lab 1.c (C++) &rarr;</a>
+      </div>
+      <h1>Topological Sorting (DFS-Based)</h1>
+      <p>
+        A topological ordering of a Directed Acyclic Graph (DAG) <code>G = (V, E)</code> is a linear sequence of all
+        vertices such that for every directed edge <code>u &rarr; v</code>, vertex <code>u</code> appears before
+        <code>v</code>. Using Depth-First Search (DFS), ordering vertices by decreasing finish time produces a valid
+        topological sort in linear time.
+      </p>
+
+      <section class="doc-section" id="intro">
+        <h2>1. Introduction &amp; Context</h2>
+        <p>
+          Dependency resolution appears throughout computer science: compiling source modules, scheduling university
+          prerequisites, or evaluating spreadsheet formulas. If a directed cycle exists, no valid linear schedule exists
+          because tasks mutually depend on one another. Hence topological sorting exists <em>if and only if</em> the
+          graph is a DAG.
+        </p>
+      </section>
+
+      <section class="doc-section" id="description">
+        <h2>2. Topic Description</h2>
+        <p>
+          DFS assigns three states to vertices: <strong>Unvisited (0)</strong>, <strong>Visiting / In-Stack (1)</strong>,
+          and <strong>Visited / Finished (2)</strong>.
+        </p>
+        <ul>
+          <li>Whenever DFS explores edge <code>u &rarr; v</code> and discovers <code>v</code> is currently in state
+            <code>1</code> (an active ancestor on the recursion stack), a <strong>back-edge</strong> is found, proving a
+            cycle exists.</li>
+          <li>In a cycle-free graph, for every edge <code>u &rarr; v</code>, vertex <code>v</code> finishes strictly before
+            <code>u</code> (<code>finish[v] &lt; finish[u]</code>).</li>
+          <li>Pushing each vertex onto a stack upon finishing and popping the stack yields decreasing finish times—a
+            valid topological order.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="examples">
+        <h2>3. Worked Examples</h2>
+
+        <h3>Example 1 — Course Prerequisites DAG</h3>
+        <p>
+          Edges: <code>CS101 &rarr; CS201</code>, <code>CS101 &rarr; CS202</code>, <code>CS201 &rarr; CS301</code>,
+          <code>CS202 &rarr; CS301</code>, <code>MA101 &rarr; CS202</code>.
+          <br>Starting DFS at <code>CS101</code>: visits <code>CS201 &rarr; CS301</code> (finishes <code>CS301</code>,
+          then <code>CS201</code>), then visits <code>CS202</code> (<code>CS301</code> already finished), finishes
+          <code>CS202</code>, finishes <code>CS101</code>. Next root <code>MA101</code> sees <code>CS202</code> finished
+          and finishes <code>MA101</code>.
+          <br>Popping finish stack: <strong><code>MA101, CS101, CS202, CS201, CS301</code></strong>.
+        </p>
+
+        <h3>Example 2 — Disconnected Build Pipeline</h3>
+        <p>
+          Component 1: <code>A &rarr; B &rarr; C</code>; Component 2: <code>D &rarr; E</code>.
+          Outer loop runs DFS from <code>A</code> (stack: <code>[C, B, A]</code>), then from unvisited <code>D</code>
+          (stack: <code>[C, B, A, E, D]</code>). Reversing gives <strong><code>D, E, A, B, C</code></strong>—every
+          edge still goes left-to-right.
+        </p>
+
+        <h3>Example 3 — Cycle Detection Failure Case</h3>
+        <p>
+          Graph: <code>P &rarr; Q</code>, <code>Q &rarr; R</code>, <code>R &rarr; P</code>.
+          DFS marks <code>P=1, Q=1, R=1</code>. From <code>R</code>, edge <code>R &rarr; P</code> meets <code>P</code>
+          with state <code>1</code> (in recursion stack). Algorithm immediately halts and reports
+          <strong>"Cycle detected: topological sort impossible."</strong>
+        </p>
+      </section>
+
+      <section class="doc-section" id="pseudocode">
+        <h2>4. Algorithm / Pseudocode</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Pseudocode · TopologicalSortDFS(G)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>PROCEDURE TopologicalSortDFS(V, adj)
+    state[0..V-1] &lt;- 0          // 0 = unvisited, 1 = visiting, 2 = finished
+    orderStack &lt;- empty stack
+
+    FOR u &lt;- 0 TO V - 1 DO
+        IF state[u] = 0 THEN
+            IF NOT DFS(u, adj, state, orderStack) THEN
+                RETURN "ERROR: Graph contains a cycle"
+            END IF
+        END IF
+    END FOR
+
+    RETURN PopAll(orderStack)
+END PROCEDURE
+
+PROCEDURE DFS(u, adj, state, orderStack)
+    state[u] &lt;- 1
+    FOR EACH v IN adj[u] DO
+        IF state[v] = 1 THEN
+            RETURN FALSE        // Back-edge detected
+        ELSE IF state[v] = 0 THEN
+            IF NOT DFS(v, adj, state, orderStack) THEN RETURN FALSE
+        END IF
+    END FOR
+    state[u] &lt;- 2
+    PUSH u ONTO orderStack
+    RETURN TRUE
+END PROCEDURE</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="complexity">
+        <h2>5. Time &amp; Space Complexity Analysis</h2>
+        <ul>
+          <li><strong>Time Complexity (Best / Average / Worst):</strong> <strong><code>&Theta;(V + E)</code></strong> using
+            adjacency lists, since each vertex is visited once and each directed edge is inspected once. (Adjacency matrix
+            representation takes <code>&Theta;(V<sup>2</sup>)</code>.)</li>
+          <li><strong>Space Complexity:</strong> <strong><code>O(V)</code></strong> for the <code>state</code> array,
+            output stack, and DFS recursion stack (up to depth <em>V</em> on a chain graph).</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="applications">
+        <h2>6. Applications &amp; References</h2>
+        <ul>
+          <li>Software build systems (Make, CMake, Gradle, Ninja) and package managers (npm, apt).</li>
+          <li>Instruction scheduling in compilers and DAG-based shortest/longest path DP (critical path method).</li>
+          <li>Database transaction serialization graphs and spreadsheet cell recalculation order.</li>
+        </ul>
+        <p><strong>References:</strong></p>
+        <ol>
+          <li>Cormen et al. <em>Introduction to Algorithms</em> (4th ed.), Section 20.4.</li>
+          <li>Dasgupta, Papadimitriou, Vazirani. <em>Algorithms</em>, Chapter 3.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="combinatorial.html">&larr; Combinatorial Objects</a>
+        <a class="btn btn-primary" href="skip-lists.html">Next: Skip Lists &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part A · Topological Sorting (DFS)</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

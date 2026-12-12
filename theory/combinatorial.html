@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generating Combinatorial Objects — Part A Theory | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link active" href="index.html">Part A: Theory</a>
+        <a class="nav-link" href="../lab/index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">On This Page</p>
+      <ul class="rail-list">
+        <li><a href="#intro">1. Introduction &amp; Context</a></li>
+        <li><a href="#description">2. Topic Description</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudocode">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Complexity Analysis</a></li>
+        <li><a href="#applications">6. Applications &amp; References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part A: Theory</a> <span>/</span>
+        <span>Generating Combinatorial Objects</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-accent">Topic ii.b · Decrease &amp; Conquer</span>
+        <a class="badge badge-amber" href="../lab/combinatorial.html">View Lab 1.b (C++) &rarr;</a>
+      </div>
+      <h1>Generating Combinatorial Objects</h1>
+      <p>
+        Many search, verification, and optimization algorithms systematically enumerate all configurations of a set—most
+        notably <strong>permutations</strong>, <strong>power-set subsets</strong>, and <strong><em>k</em>-element combinations</strong>.
+        Using decrease-by-one invariants ensures every object is produced exactly once without duplicates.
+      </p>
+
+      <section class="doc-section" id="intro">
+        <h2>1. Introduction &amp; Context</h2>
+        <p>
+          Exhaustive generation underpins brute-force solvers, automated test-case generators, and combinatorial counting.
+          Rather than storing all <code>n!</code> or <code>2<sup>n</sup></code> objects simultaneously in memory, systematic
+          algorithms compute the next state iteratively (e.g., Lexicographic Next-Permutation, Johnson–Trotter minimal
+          change, or Binary Reflected Gray Code) or stream them via depth-first backtracking.
+        </p>
+      </section>
+
+      <section class="doc-section" id="description">
+        <h2>2. Topic Description</h2>
+        <ul>
+          <li><strong>Permutations (Johnson–Trotter / Minimal-Change):</strong> Assigns each integer a direction arrow. The
+            largest <em>mobile</em> element (pointing to a smaller neighbor) swaps with that neighbor, and all larger
+            elements reverse direction. Adjacent permutations differ by a single adjacent swap.</li>
+          <li><strong>Lexicographic Permutations:</strong> Finds the rightmost ascent <code>a[i] &lt; a[i+1]</code>, swaps
+            <code>a[i]</code> with the smallest suffix element greater than <code>a[i]</code>, and reverses the suffix.</li>
+          <li><strong>Subsets via Binary Reflected Gray Code (BRGC):</strong> Builds order-<em>n</em> bitstrings by prefixing
+            <code>0</code> to <code>BRGC(n-1)</code> and <code>1</code> to the <em>reversed</em> <code>BRGC(n-1)</code>,
+            guaranteeing a Hamming distance of 1 between consecutive subsets.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="examples">
+        <h2>3. Worked Examples</h2>
+
+        <h3>Example 1 — Johnson–Trotter Permutations for <code>n = 3</code></h3>
+        <p>Start with <code>&larr;1 &larr;2 &larr;3</code> (all pointing left). Largest mobile element moves each step:</p>
+        <ol>
+          <li><code>&larr;1 &larr;2 &larr;3</code> (mobile: 3)</li>
+          <li><code>&larr;1 &larr;3 &larr;2</code> (mobile: 3)</li>
+          <li><code>&larr;3 &larr;1 &larr;2</code> (3 blocked; mobile: 2; reverse elements &gt; 2 &rArr; <code>&rarr;3</code>)</li>
+          <li><code>&rarr;3 &larr;2 &larr;1</code> (mobile: 3)</li>
+          <li><code>&larr;2 &rarr;3 &larr;1</code> (mobile: 3)</li>
+          <li><code>&larr;2 &larr;1 &rarr;3</code> (none mobile; all <code>3! = 6</code> permutations generated)</li>
+        </ol>
+
+        <h3>Example 2 — Binary Reflected Gray Code for Subsets of <code>{a, b, c}</code></h3>
+        <p>
+          From <code>BRGC(2) = [00, 01, 11, 10]</code>, reflect to <code>[10, 11, 01, 00]</code>:
+          <br><code>000 (&empty;) &rarr; 001 ({c}) &rarr; 011 ({b,c}) &rarr; 010 ({b}) &rarr; 110 ({a,b}) &rarr; 111 ({a,b,c}) &rarr; 101 ({a,c}) &rarr; 100 ({a})</code>.
+          Every transition adds or removes exactly one item.
+        </p>
+
+        <h3>Example 3 — Next Lexicographic Permutation of <code>[2, 4, 3, 1]</code></h3>
+        <ol>
+          <li>Scan from right for first <code>a[i] &lt; a[i+1]</code>: index <code>i = 0</code> (<code>2 &lt; 4</code>).</li>
+          <li>Rightmost element in suffix <code>[4, 3, 1]</code> greater than <code>2</code> is <code>3</code> (index 2).</li>
+          <li>Swap <code>2</code> and <code>3</code> &rArr; <code>[3, 4, 2, 1]</code>.</li>
+          <li>Reverse suffix after index 0 (<code>[4, 2, 1] &rarr; [1, 2, 4]</code>) &rArr; <strong><code>[3, 1, 2, 4]</code></strong>.</li>
+        </ol>
+      </section>
+
+      <section class="doc-section" id="pseudocode">
+        <h2>4. Algorithm / Pseudocode</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Pseudocode · NextLexicographicPermutation(A, n)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>PROCEDURE NextPermutation(A[0..n-1])
+    i &lt;- n - 2
+    WHILE i &gt;= 0 AND A[i] &gt;= A[i + 1] DO
+        i &lt;- i - 1
+    END WHILE
+    IF i &lt; 0 THEN
+        RETURN FALSE        // Already at last permutation
+    END IF
+
+    j &lt;- n - 1
+    WHILE A[j] &lt;= A[i] DO
+        j &lt;- j - 1
+    END WHILE
+
+    SWAP A[i], A[j]
+    REVERSE A[i + 1 .. n - 1]
+    RETURN TRUE
+END PROCEDURE</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="complexity">
+        <h2>5. Time &amp; Space Complexity Analysis</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Object Type</th>
+                <th>Count Generated</th>
+                <th>Time Complexity</th>
+                <th>Auxiliary Space</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>All Permutations (Next-Perm / J-T)</td>
+                <td class="mono">n!</td>
+                <td class="mono">&Theta;(n &middot; n!)</td>
+                <td class="mono">O(n)</td>
+              </tr>
+              <tr>
+                <td>Power Set / Gray Code Subsets</td>
+                <td class="mono">2<sup>n</sup></td>
+                <td class="mono">&Theta;(n &middot; 2<sup>n</sup>)</td>
+                <td class="mono">O(n) iterative / O(n) stack</td>
+              </tr>
+              <tr>
+                <td><em>k</em>-Combinations <code>C(n, k)</code></td>
+                <td class="mono">C(n, k)</td>
+                <td class="mono">&Theta;(k &middot; C(n, k))</td>
+                <td class="mono">O(k)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="applications">
+        <h2>6. Applications &amp; References</h2>
+        <ul>
+          <li>Rotary encoders and hardware error-resilient state encoding (Gray codes).</li>
+          <li>Combinatorial test-suite generation and configuration-space fuzzing.</li>
+          <li>Exact baseline verification for TSP, Knapsack, and scheduling heuristics.</li>
+        </ul>
+        <p><strong>References:</strong></p>
+        <ol>
+          <li>Levitin, A. <em>Introduction to the Design and Analysis of Algorithms</em> (3rd ed.), Section 4.3.</li>
+          <li>Knuth, D. E. <em>The Art of Computer Programming, Vol. 4A: Combinatorial Algorithms</em>.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="strassen.html">&larr; Strassen’s Multiplication</a>
+        <a class="btn btn-primary" href="topological-sort.html">Next: Topological Sorting &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part A · Generating Combinatorial Objects</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

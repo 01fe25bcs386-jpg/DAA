@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TSP via Branch &amp; Bound — Part A Theory | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link active" href="index.html">Part A: Theory</a>
+        <a class="nav-link" href="../lab/index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">On This Page</p>
+      <ul class="rail-list">
+        <li><a href="#intro">1. Introduction &amp; Context</a></li>
+        <li><a href="#description">2. Topic Description</a></li>
+        <li><a href="#examples">3. Worked Examples (3)</a></li>
+        <li><a href="#pseudocode">4. Algorithm / Pseudocode</a></li>
+        <li><a href="#complexity">5. Complexity Analysis</a></li>
+        <li><a href="#applications">6. Applications &amp; References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part A: Theory</a> <span>/</span>
+        <span>TSP via Branch &amp; Bound</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-accent">Topic v.a · Intractability &amp; Pruning</span>
+        <a class="badge badge-amber" href="../lab/tsp-branch-and-bound.html">View Lab 4 (C++) &rarr;</a>
+      </div>
+      <h1>Traveling Salesperson Problem (Branch &amp; Bound)</h1>
+      <p>
+        Given <em>n</em> cities and pairwise travel costs, the Traveling Salesperson Problem (TSP) seeks a minimum-cost
+        Hamiltonian cycle visiting every city once and returning to the origin. Because TSP is NP-hard,
+        <strong>Least-Cost (LC) Branch &amp; Bound</strong> computes tight lower bounds via reduced cost matrices to
+        prune suboptimal subtrees early while still guaranteeing the exact optimal tour.
+      </p>
+
+      <section class="doc-section" id="intro">
+        <h2>1. Introduction &amp; Context</h2>
+        <p>
+          Brute-force search enumerates all <code>(n - 1)!</code> tours, becoming unusable even around <em>n = 14</em>.
+          Backtracking only discards infeasible paths, whereas Branch &amp; Bound attaches an optimistic
+          <strong>lower bound</strong> to every partial path. Whenever a branch’s lower bound meets or exceeds the
+          best complete tour cost found so far (<code>bestCost</code>), the entire subtree is safely pruned.
+        </p>
+      </section>
+
+      <section class="doc-section" id="description">
+        <h2>2. Topic Description</h2>
+        <p>Using the <strong>Reduced Cost Matrix</strong> method (Little et al.):</p>
+        <ol>
+          <li><strong>Row &amp; Column Reduction:</strong> Subtract the minimum entry from each row, then from each column
+            with no zero, until every row and column has at least one zero (ignoring &infin;). The sum of all subtracted
+            constants is the root lower bound <code>LB<sub>root</sub></code>.</li>
+          <li><strong>Edge Selection (<code>u &rarr; v</code>):</strong> To transition from city <code>u</code> to <code>v</code>,
+            set row <code>u</code> to &infin;, column <code>v</code> to &infin;, and <code>M[v][start] = &infin;</code>
+            (preventing premature subtours). Re-reduce the matrix to get reduction delta <code>R</code>.</li>
+          <li><strong>Child Bound:</strong> <code>LB<sub>child</sub> = LB<sub>parent</sub> + M<sub>parent</sub>[u][v] + R</code>.</li>
+          <li><strong>Best-First Expansion:</strong> Pop the live node with smallest <code>LB</code> from a min-heap; skip
+            any node whose <code>LB &ge; bestCost</code>.</li>
+        </ol>
+      </section>
+
+      <section class="doc-section" id="examples">
+        <h2>3. Worked Examples</h2>
+
+        <h3>Example 1 — 4-City Root Reduction</h3>
+        <p>Cost matrix (<code>&infin;</code> on diagonal):</p>
+        <pre class="mono">   [  inf, 10, 15, 20 ]   min=10 -> [ inf,  0,  5, 10 ]
+   [   10, inf, 35, 25 ]   min=10 -> [  0, inf, 25, 15 ]
+   [   15, 35, inf, 30 ]   min=15 -> [  0, 20, inf, 15 ]
+   [   20, 25, 30, inf ]   min=20 -> [  0,  5, 10, inf ]</pre>
+        <p>
+          Row reductions sum to <code>10 + 10 + 15 + 20 = 55</code>. Column minimums are <code>[0, 0, 5, 10]</code>,
+          adding <code>0 + 0 + 5 + 10 = 15</code>. Thus <strong><code>LB<sub>root</sub> = 55 + 15 = 70</code></strong>.
+        </p>
+
+        <h3>Example 2 — Branching from City 0 &rarr; City 1 vs. City 0 &rarr; City 2</h3>
+        <p>
+          In the reduced matrix, <code>M[0][1] = 0</code> and <code>M[0][2] = 5</code>.
+          <br>&bull; Branch <code>0 &rarr; 1</code>: mask row 0, col 1, and <code>M[1][0] = &infin;</code>; matrix reduces with
+          <code>R = 10</code>, giving <code>LB = 70 + 0 + 10 = 80</code>.
+          <br>&bull; Branch <code>0 &rarr; 2</code>: mask row 0, col 2, and <code>M[2][0] = &infin;</code>; matrix reduces with
+          <code>R = 10</code>, giving <code>LB = 70 + 5 + 10 = 85</code>.
+          <br>The min-heap expands <code>0 &rarr; 1</code> first (bound 80 &lt; 85), finding complete tour
+          <code>0 &rarr; 1 &rarr; 3 &rarr; 2 &rarr; 0</code> of cost <code>10 + 25 + 30 + 15 = 80</code>.
+        </p>
+
+        <h3>Example 3 — Pruning Subtree <code>0 &rarr; 2</code></h3>
+        <p>
+          Once complete tour cost <code>bestCost = 80</code> is recorded, popping node <code>0 &rarr; 2</code> reveals
+          <code>LB = 85 &ge; 80</code>. Since no descendant can improve below 85, the entire branch is pruned without
+          expanding any permutations under it.
+        </p>
+      </section>
+
+      <section class="doc-section" id="pseudocode">
+        <h2>4. Algorithm / Pseudocode</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Pseudocode · TSPBranchAndBound(CostMatrix, n)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>PROCEDURE TSPBranchAndBound(M, n)
+    (rootMatrix, rootLB) &lt;- ReduceMatrix(M)
+    PQ &lt;- MinPriorityQueue ordered by lowerBound
+    PUSH Node(path=[0], level=0, matrix=rootMatrix, lb=rootLB) INTO PQ
+
+    bestCost &lt;- INFINITY
+    bestPath &lt;- []
+
+    WHILE PQ is not empty DO
+        curr &lt;- POP_MIN(PQ)
+        IF curr.lb &gt;= bestCost THEN
+            CONTINUE                // Prune branch
+        END IF
+
+        IF curr.level = n - 1 THEN
+            totalCost &lt;- curr.lb + M[curr.lastCity][0]
+            IF totalCost &lt; bestCost THEN
+                bestCost &lt;- totalCost
+                bestPath &lt;- curr.path + [0]
+            END IF
+            CONTINUE
+        END IF
+
+        FOR v &lt;- 0 TO n - 1 DO
+            IF v NOT IN curr.path AND curr.matrix[curr.lastCity][v] != INFINITY THEN
+                childMatrix &lt;- CopyAndMask(curr.matrix, curr.lastCity, v)
+                (reducedChild, delta) &lt;- ReduceMatrix(childMatrix)
+                childLB &lt;- curr.lb + curr.matrix[curr.lastCity][v] + delta
+                IF childLB &lt; bestCost THEN
+                    PUSH Node(curr.path + [v], curr.level + 1, reducedChild, childLB) INTO PQ
+                END IF
+            END IF
+        END FOR
+    END WHILE
+    RETURN (bestCost, bestPath)
+END PROCEDURE</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="complexity">
+        <h2>5. Time &amp; Space Complexity Analysis</h2>
+        <ul>
+          <li><strong>Worst-Case Time:</strong> <strong><code>O(n<sup>2</sup> &middot; 2<sup>n</sup>)</code></strong> or up to <code>O(n!)</code> if bounds cannot prune any branches (e.g., uniform edge weights).</li>
+          <li><strong>Average Practical Time:</strong> Vastly faster than brute force due to aggressive pruning on asymmetric/metric cost matrices.</li>
+          <li><strong>Space Complexity:</strong> <code>O(n<sup>2</sup> &middot; activeNodes)</code> in the priority queue, since each live state stores an <code>n &times; n</code> reduced matrix.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="applications">
+        <h2>6. Applications &amp; References</h2>
+        <ul>
+          <li>Printed circuit board (PCB) drill-head routing and laser-cutting tool paths.</li>
+          <li>Last-mile delivery logistics and autonomous drone inspection routing.</li>
+          <li>DNA fragment ordering and genome physical mapping.</li>
+        </ul>
+        <p><strong>References:</strong></p>
+        <ol>
+          <li>Little, J. D. C., et al. (1963). <em>An Algorithm for the Traveling Salesman Problem</em>. Operations Research 11(6).</li>
+          <li>Horowitz, Sahni, Rajasekaran. <em>Computer Algorithms / C++</em>, Chapter 8 (Branch-and-Bound).</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="boyer-moore.html">&larr; Boyer–Moore Matching</a>
+        <a class="btn btn-primary" href="../lab/index.html">Go to Part B: C++17 Lab &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part A · TSP Branch &amp; Bound</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

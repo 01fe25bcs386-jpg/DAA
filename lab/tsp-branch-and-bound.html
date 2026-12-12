@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 4: TSP Branch &amp; Bound — Part B Lab | Ankit Kumar</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+      <nav class="nav-links" data-nav-links>
+        <a class="nav-link" href="../index.html">Home &amp; About</a>
+        <a class="nav-link" href="../theory/index.html">Part A: Theory</a>
+        <a class="nav-link active" href="index.html">Part B: Lab (C++)</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle><span data-theme-label>Dark Mode</span></button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-layout">
+    <aside class="doc-rail">
+      <p class="doc-rail-title">Lab Sections</p>
+      <ul class="rail-list">
+        <li><a href="#s1">1. Introduction</a></li>
+        <li><a href="#s2">2. Problem Definition</a></li>
+        <li><a href="#s3">3. C++17 Code</a></li>
+        <li><a href="#s4">4. Dry Run</a></li>
+        <li><a href="#s5">5. Test Cases</a></li>
+        <li><a href="#s6">6. Sample Output</a></li>
+        <li><a href="#s7">7. Time Complexity</a></li>
+        <li><a href="#s8">8. Performance &amp; Graph</a></li>
+        <li><a href="#s9">9. Comparison</a></li>
+        <li><a href="#s10">10. Conclusion</a></li>
+        <li><a href="#refs">References</a></li>
+      </ul>
+    </aside>
+
+    <article class="doc-content">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a> <span>/</span>
+        <a href="index.html">Part B: Lab</a> <span>/</span>
+        <span>Lab 4 · TSP Branch &amp; Bound</span>
+      </div>
+
+      <div class="eyebrow-row">
+        <span class="badge badge-amber">Lab 4 · C++17</span>
+        <a class="badge badge-accent" href="../theory/tsp-branch-and-bound.html">View Theory &rarr;</a>
+        <a class="badge" href="../cpp/06_tsp_branch_bound.cpp" download>Download 06_tsp_branch_bound.cpp</a>
+      </div>
+      <h1>TSP: Least-Cost Branch &amp; Bound vs. Brute Force</h1>
+
+      <section class="doc-section" id="s1">
+        <h2>1. Introduction</h2>
+        <p>
+          Solving the Traveling Salesperson Problem exactly requires escaping factorial enumeration wherever possible.
+          This lab implements Least-Cost Branch &amp; Bound using reduced cost matrices and a min-priority queue,
+          measuring both execution time and expanded state-space nodes against <code>(n-1)!</code> brute force.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s2">
+        <h2>2. Problem Definition</h2>
+        <p>
+          Given a complete directed weighted graph of <code>n</code> cities represented by an <code>n &times; n</code>
+          cost matrix <code>dist</code> (with <code>INF</code> on self-loops), find a Hamiltonian cycle starting and
+          ending at city <code>0</code> with minimum total weight.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s3">
+        <h2>3. Well-Commented C++17 Code</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>cpp/06_tsp_branch_bound.cpp (Matrix Reduction)</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>int reduceMatrix(std::vector&lt;std::vector&lt;int&gt;&gt;&amp; m) {
+    int n = static_cast&lt;int&gt;(m.size()), cost = 0;
+    for (int i = 0; i &lt; n; ++i) {
+        int rMin = INF;
+        for (int j = 0; j &lt; n; ++j) rMin = std::min(rMin, m[i][j]);
+        if (rMin &lt; INF &amp;&amp; rMin &gt; 0) {
+            cost += rMin;
+            for (int j = 0; j &lt; n; ++j) if (m[i][j] &lt; INF) m[i][j] -= rMin;
+        }
+    }
+    for (int j = 0; j &lt; n; ++j) {
+        int cMin = INF;
+        for (int i = 0; i &lt; n; ++i) cMin = std::min(cMin, m[i][j]);
+        if (cMin &lt; INF &amp;&amp; cMin &gt; 0) {
+            cost += cMin;
+            for (int i = 0; i &lt; n; ++i) if (m[i][j] &lt; INF) m[i][j] -= cMin;
+        }
+    }
+    return cost;
+}</pre>
+        </div>
+        <p>Full source (with Priority Queue B&amp;B + Brute Force verifier): <a href="../cpp/06_tsp_branch_bound.cpp"><code>cpp/06_tsp_branch_bound.cpp</code></a>.</p>
+      </section>
+
+      <section class="doc-section" id="s4">
+        <h2>4. Dry Run</h2>
+        <p>
+          On the 4-city symmetric test matrix, root reduction subtracts <code>55</code> (rows) + <code>15</code> (cols)
+          to yield <code>LB = 70</code>. Best-first expansion visits <code>0 &rarr; 2 &rarr; 3 &rarr; 1 &rarr; 0</code>
+          with optimal total cost <strong><code>80</code></strong>, immediately pruning higher-bound siblings.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s5">
+        <h2>5. Test Cases</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Category</th><th>Input</th><th>Expected</th><th>Actual</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>TC-01</td><td>Normal</td><td>4-city symmetric graph</td><td>Optimal cost <code>80</code></td><td><code>80</code> (<code>0 2 3 1 0</code>)</td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-02</td><td>Boundary</td><td>1-city graph <code>[[INF]]</code></td><td><code>0</code></td><td><code>0</code></td><td><span class="badge badge-success">PASS</span></td></tr>
+              <tr><td>TC-03</td><td>Special</td><td>4-city asymmetric cost matrix</td><td>Matches Brute Force</td><td>Exact match</td><td><span class="badge badge-success">PASS</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s6">
+        <h2>6. Sample Input &amp; Output</h2>
+        <div class="code-block">
+          <div class="code-bar"><span>Compiled Output · g++ -std=c++17 -O2 06_tsp_branch_bound.cpp</span><button class="copy-btn" type="button" data-copy-target>Copy</button></div>
+          <pre>All 3 test cases PASSED.
+4-city optimal tour cost: 80 | Path: 0 2 3 1 0 
+
+Cities,BruteForce_ms,BranchAndBound_ms,NodesExpanded
+7,0.000,1.008,10
+8,0.000,0.000,14
+9,0.000,0.000,9
+10,2.534,0.000,31
+11,22.096,0.000,22</pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s7">
+        <h2>7. Time &amp; Space Complexity</h2>
+        <ul>
+          <li><strong>Brute Force:</strong> Always <code>&Theta;(n!)</code> tours; <code>O(n)</code> space.</li>
+          <li><strong>Branch &amp; Bound:</strong> Worst case <code>O(n<sup>2</sup> &middot; 2<sup>n</sup>)</code> / exponential, but empirically expands &lt; 35 nodes even for <code>n = 11</code>; Space <code>O(n<sup>2</sup> &middot; queueSize)</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="s8">
+        <h2>8. Performance Observation (Table &amp; Graph)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Cities (n)</th><th>Brute Force Tours (n-1)!</th><th>Brute Force (ms)</th><th>Branch &amp; Bound (ms)</th><th>B&amp;B Nodes Expanded</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">7</td><td class="mono">720</td><td class="mono">0.000</td><td class="mono">1.008</td><td class="mono">10</td></tr>
+              <tr><td class="mono">8</td><td class="mono">5,040</td><td class="mono">0.000</td><td class="mono">0.000</td><td class="mono">14</td></tr>
+              <tr><td class="mono">9</td><td class="mono">40,320</td><td class="mono">0.000</td><td class="mono">0.000</td><td class="mono">9</td></tr>
+              <tr><td class="mono">10</td><td class="mono">362,880</td><td class="mono">2.534</td><td class="mono">0.000</td><td class="mono">31</td></tr>
+              <tr><td class="mono">11</td><td class="mono">3,628,800</td><td class="mono">22.096</td><td class="mono">0.000</td><td class="mono">22</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <strong>Pruning Efficiency: Brute Force vs. Branch &amp; Bound (ms)</strong>
+            <button class="icon-btn" type="button" id="dl-tsp">Download PNG</button>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-tsp"></canvas></div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="s9">
+        <h2>9. Comparison with Alternative Approach</h2>
+        <p>
+          At <code>11</code> cities, Brute Force must inspect all <code>3,628,800</code> tours (<code>22.096 ms</code>),
+          whereas Branch &amp; Bound reaches the proven optimal tour after expanding only <strong>22 search nodes</strong>
+          (under <code>1 ms</code>)—a reduction of over five orders of magnitude in explored states.
+        </p>
+      </section>
+
+      <section class="doc-section" id="s10">
+        <h2>10. Brief Conclusion</h2>
+        <p>
+          Tight lower-bound pruning via reduced cost matrices makes exact TSP computation dramatically faster than
+          exhaustive enumeration while preserving 100% optimality.
+        </p>
+      </section>
+
+      <section class="doc-section" id="refs">
+        <h2>References</h2>
+        <ol>
+          <li>Little et al. (1963), <em>An Algorithm for the Traveling Salesman Problem</em>, Operations Research.</li>
+          <li>Horowitz, Sahni, Rajasekaran, <em>Computer Algorithms / C++</em>, Chapter 8.</li>
+        </ol>
+      </section>
+
+      <div class="pager">
+        <a class="btn btn-secondary" href="boyer-moore.html">&larr; Lab 3 Boyer–Moore</a>
+        <a class="btn btn-primary" href="../index.html">Back to Home &rarr;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Part B · Lab 4 TSP Branch &amp; Bound</span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.renderBenchmarkChart("chart-tsp", {
+        xLabel: "Number of Cities (n)",
+        yLabel: "Time (ms)",
+        labels: [7, 8, 9, 10, 11],
+        series: [
+          { name: "Brute Force O(n!)", color: "#b45309", data: [0.0, 0.0, 0.0, 2.534, 22.096] },
+          { name: "Branch & Bound", color: "#0f766e", data: [1.008, 0.0, 0.0, 0.0, 0.0] }
+        ],
+        downloadBtnId: "dl-tsp",
+        fileName: "lab4-tsp-branch-and-bound.png"
+      });
+    });
+  </script>
+</body>
+</html>

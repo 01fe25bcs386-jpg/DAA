@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ankit Kumar — Design &amp; Analysis of Algorithms Portfolio</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">AK</span>
+        <span class="brand-text">
+          <span class="brand-name">Ankit Kumar</span>
+          <span class="brand-meta">Roll 631 · 01FE25BCS386</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" data-nav-links aria-label="Main navigation">
+        <a class="nav-link active" href="index.html">Overview</a>
+        <a class="nav-link" href="theory/index.html">Part A: Theory</a>
+        <a class="nav-link" href="lab/index.html">Part B: Lab (C++)</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle color theme">
+          <span data-theme-label>Dark</span>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-label="Toggle navigation menu">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow-row">
+          <span class="badge badge-accent">3rd Semester · DAA Coursework</span>
+          <span class="badge">Roll No. 631</span>
+          <span class="badge">USN: 01FE25BCS386</span>
+        </div>
+
+        <h1>Design &amp; Analysis of Algorithms</h1>
+        <p class="hero-lead">
+          Academic portfolio by <strong>Ankit Kumar</strong> uniting formal asymptotic derivations and
+          worked examples (Part A) with verified C++17 implementations, test suites, and runtime
+          benchmarks (Part B).
+        </p>
+
+        <div class="btn-row">
+          <a class="btn btn-primary" href="theory/index.html">Part A: Theory (7 Modules)</a>
+          <a class="btn btn-secondary" href="lab/index.html">Part B: C++17 Lab (6 Modules)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01. Student Profile & Scope -->
+    <section class="section" id="profile">
+      <div class="section-header">
+        <h2><span class="section-num">01</span>Student Profile &amp; Deliverables</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table class="profile-table">
+            <tbody>
+              <tr>
+                <th>Student Name</th>
+                <td><strong>Ankit Kumar</strong></td>
+              </tr>
+              <tr>
+                <th>Roll Number</th>
+                <td class="mono">631</td>
+              </tr>
+              <tr>
+                <th>USN</th>
+                <td class="mono">01FE25BCS386</td>
+              </tr>
+              <tr>
+                <th>Semester</th>
+                <td>3rd Semester</td>
+              </tr>
+              <tr>
+                <th>Course</th>
+                <td>Design and Analysis of Algorithms (DAA)</td>
+              </tr>
+              <tr>
+                <th>Toolchain</th>
+                <td class="mono">C++17 (g++ -O2) · HTML5 · CSS3 · JS</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <article class="card">
+          <span class="card-meta">Academic Structure</span>
+          <h3>Theory + Empirical Verification</h3>
+          <p>
+            Every theoretical topic in <strong>Part A</strong> covers problem context, formal description,
+            three or more worked examples, pseudocode, asymptotic bounds, and references. Every program in
+            <strong>Part B</strong> is compiled with <code>g++ -std=c++17 -O2</code>, validated against
+            Normal, Boundary, and Special test cases, and benchmarked with <code>std::chrono</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02. Part A Grid -->
+    <section class="section" id="part-a">
+      <div class="section-header">
+        <h2><span class="section-num">02</span>Part A — Theory Modules</h2>
+        <a href="theory/index.html">View all 7 &rarr;</a>
+      </div>
+
+      <div class="grid-3">
+        <a class="card card-link" href="theory/master-theorem.html">
+          <div>
+            <span class="card-meta">Topic i · Recurrence Analysis</span>
+            <h3>Master Theorem</h3>
+            <p>Asymptotic bounds for divide-and-conquer recurrences across Cases 1, 2, and 3.</p>
+          </div>
+          <div class="card-footer"><span>4 Worked Examples</span><span>Read &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="theory/strassen.html">
+          <div>
+            <span class="card-meta">Topic ii.a · Divide &amp; Conquer</span>
+            <h3>Strassen’s Matrix Multiplication</h3>
+            <p>Reducing recursive block multiplications from 8 to 7 for sub-cubic scaling.</p>
+          </div>
+          <div class="card-footer"><span>O(n^2.81)</span><span>Read &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="theory/combinatorial.html">
+          <div>
+            <span class="card-meta">Topic ii.b · Combinatorics</span>
+            <h3>Generating Combinatorial Objects</h3>
+            <p>Johnson–Trotter, lexicographic permutations, and Binary Reflected Gray Codes.</p>
+          </div>
+          <div class="card-footer"><span>Minimal-Change</span><span>Read &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="theory/topological-sort.html">
+          <div>
+            <span class="card-meta">Topic ii.c · Graph Traversal</span>
+            <h3>Topological Sorting (DFS)</h3>
+            <p>Linear ordering of DAG vertices via reverse finish times and back-edge cycle checks.</p>
+          </div>
+          <div class="card-footer"><span>&Theta;(V + E)</span><span>Read &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="theory/skip-lists.html">
+          <div>
+            <span class="card-meta">Topic iii.a · Data Structures</span>
+            <h3>Skip Lists</h3>
+            <p>Probabilistic multi-level linked towers achieving expected logarithmic lookup.</p>
+          </div>
+          <div class="card-footer"><span>Expected O(log n)</span><span>Read &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="theory/boyer-moore.html">
+          <div>
+            <span class="card-meta">Topic iv.a · Space–Time Tradeoff</span>
+            <h3>Boyer–Moore Pattern Matching</h3>
+            <p>Right-to-left window scanning using bad-character and good-suffix shift tables.</p>
+          </div>
+          <div class="card-footer"><span>Sublinear Avg</span><span>Read &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="theory/tsp-branch-and-bound.html">
+          <div>
+            <span class="card-meta">Topic v.a · State-Space Search</span>
+            <h3>TSP via Branch &amp; Bound</h3>
+            <p>Reduced cost-matrix lower bounds and best-first pruning for exact tours.</p>
+          </div>
+          <div class="card-footer"><span>Exact Pruning</span><span>Read &rarr;</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 03. Part B Grid -->
+    <section class="section" id="part-b">
+      <div class="section-header">
+        <h2><span class="section-num">03</span>Part B — C++17 Lab &amp; Benchmarks</h2>
+        <a href="lab/index.html">View all 6 &rarr;</a>
+      </div>
+
+      <div class="grid-3">
+        <a class="card card-link" href="lab/strassen.html">
+          <div>
+            <span class="card-meta">Lab 1.a · C++17</span>
+            <h3>Strassen’s vs. Conventional</h3>
+            <p>Hybrid cutoff benchmarking up to 512&times;512 matrices with odd-dimension padding.</p>
+          </div>
+          <div class="card-footer"><span>1.19&times; faster at n=512</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="lab/combinatorial.html">
+          <div>
+            <span class="card-meta">Lab 1.b · C++17</span>
+            <h3>Combinatorial Generators</h3>
+            <p>Permutations, Gray-code subsets, and k-combinations across growing input sizes.</p>
+          </div>
+          <div class="card-footer"><span>Up to 11! = 39.9M</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="lab/topological-sort.html">
+          <div>
+            <span class="card-meta">Lab 1.c · C++17</span>
+            <h3>DFS vs. Kahn’s BFS</h3>
+            <p>Linear DAG ordering and cycle detection benchmarked up to 200,000 vertices.</p>
+          </div>
+          <div class="card-footer"><span>~4 ms at 200k nodes</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="lab/skip-lists.html">
+          <div>
+            <span class="card-meta">Lab 2 · C++17</span>
+            <h3>Skip List vs. AVL Tree</h3>
+            <p>Insert, search, and delete latency comparison across 40,000 randomized keys.</p>
+          </div>
+          <div class="card-footer"><span>9.0 ms vs 18.5 ms</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="lab/boyer-moore.html">
+          <div>
+            <span class="card-meta">Lab 3 · C++17</span>
+            <h3>Boyer–Moore vs. Brute Force</h3>
+            <p>Sublinear shift performance benchmarked across texts up to 2,000,000 characters.</p>
+          </div>
+          <div class="card-footer"><span>2.4&times;–3.0&times; speedup</span><span>Open &rarr;</span></div>
+        </a>
+
+        <a class="card card-link" href="lab/tsp-branch-and-bound.html">
+          <div>
+            <span class="card-meta">Lab 4 · C++17</span>
+            <h3>TSP: Branch &amp; Bound vs. Brute Force</h3>
+            <p>Expanded search-node reduction and runtime savings on weighted complete graphs.</p>
+          </div>
+          <div class="card-footer"><span>22 nodes at n=11</span><span>Open &rarr;</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Ankit Kumar</strong> · Roll No. 631 · USN: 01FE25BCS386 · 3rd Semester</span>
+      <span>Design &amp; Analysis of Algorithms</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
